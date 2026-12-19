@@ -1,0 +1,31 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+
+# Local Fast CLI toolchain (Heavy binary JARs & executables)
+fast-tools/
+public-dist/fast-tools/
+
+# Output build directory
+out/
+build/
+*.aix
+*.apk
+
+# Temporary scratch & OS files
+.DS_Store
+Thumbs.db
+
+# GitHub Pages build output
+_site/
+fast-builder-server/workspace/

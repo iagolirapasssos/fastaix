@@ -1,0 +1,12 @@
+{
+  "name": "fastaix-studio",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Visual block IDE for App Inventor and Kodular extensions, built by Jewel's FAST-CLI in the user's own GitHub Actions. Hosted on GitHub Pages.",
+  "scripts": {
+    "start": "npx serve -l 5000 .",
+    "check": "node tests/check-site.js"
+  },
+  "author": "Francisco Iago Lira Passos",
+  "license": "SEE LICENSE IN LICENSE.md"
+}

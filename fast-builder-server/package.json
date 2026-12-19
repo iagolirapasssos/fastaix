@@ -1,0 +1,11 @@
+{
+  "name": "fast-builder-server",
+  "version": "2.5.0",
+  "description": "FastAIX Local & VPS Build Server for Jewel's FAST-CLI (Windows Node v24+ Safe, Anti-RCE, Validated AIX)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Francisco Iago Lira Passos <iagolirapassos@gmail.com>",
+  "license": "SEE LICENSE IN ../LICENSE"
+}

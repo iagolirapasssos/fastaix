@@ -1,0 +1,48 @@
+# robots.txt for FastAIX Studio
+# https://iagolirapasssos.github.io/fastaix/
+
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /fast-cli.html
+Allow: /js/
+Allow: /fast-builder-server.zip
+Allow: /sitemap.xml
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+# Explicit permissions for AI & LLM Search Crawlers
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: anthropic-ai
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://iagolirapasssos.github.io/fastaix/sitemap.xml

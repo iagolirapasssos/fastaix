@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FAST-CLI: o compilador de extensões do Jewel | FastAIX Studio</title>
+  <meta name="description" content="O que é o FAST-CLI do Jewel, como instalar, comandos, fast.yml, novidades e como o FastAIX Studio usa o FAST-CLI no GitHub Actions da sua conta.">
+  <meta name="theme-color" content="#4B3FD8">
+  <link rel="canonical" href="https://iagolirapasssos.github.io/fastaix/fast-cli.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --fundo: #0B1020;
+      --painel: #131B2E;
+      --painel2: #182030;
+      --borda: #273449;
+      --texto: #E2E8F0;
+      --sutil: #94A3B8;
+      --roxo: #6D5EF5;
+      --ciano: #67E8F9;
+      --verde: #34D399;
+      --ambar: #FBBF24;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Nunito, system-ui, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.6; }
+    a { color: var(--ciano); }
+    .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; display: inline-block; vertical-align: -4px; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+    .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda); }
+    .nav .logo { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 800; }
+    .nav .logo .icone { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #6D5EF5, #22D3EE); display: grid; place-items: center; }
+    .nav .espaco { flex: 1; }
+    .nav select, .nav .btn { background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer; }
+    .btn.primario { background: var(--roxo); border-color: var(--roxo); color: #fff; font-weight: 800; }
+    main { max-width: 980px; margin: 0 auto; padding: 0 20px 60px; }
+    .hero { text-align: center; padding: 48px 0 28px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 10px 0 8px; line-height: 1.15; }
+    .hero p { color: var(--sutil); max-width: 720px; margin: 0 auto; font-size: 17px; }
+    .selo { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.45); color: var(--verde); font-weight: 800; font-size: 13px; }
+    .acoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+    .acoes .btn { padding: 10px 16px; border-radius: 10px; background: var(--painel2); border: 1px solid var(--borda); color: #fff; font-weight: 700; }
+    .acoes .btn.primario { background: var(--roxo); border-color: var(--roxo); }
+    section { margin-top: 34px; }
+    h2 { font-size: 22px; display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+    h2 .ms { color: var(--ciano); font-size: 26px; }
+    .cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 18px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grade .cartao h3 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .grade .cartao p, .grade .cartao ul { margin: 0; color: #CBD5E1; font-size: 14.5px; }
+    ul { padding-left: 20px; }
+    li { margin: 3px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+    th { color: var(--sutil); font-weight: 800; font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    td code, p code, li code { background: #0F172A; border: 1px solid var(--borda); padding: 1px 6px; border-radius: 6px; font-size: 13px; color: #A5F3FC; }
+    .codigo { position: relative; margin: 8px 0 14px; }
+    .codigo pre { margin: 0; background: #0F172A; border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 13px; color: #86EFAC; }
+    .codigo button { position: absolute; top: 8px; right: 8px; background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); border-radius: 7px; padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    .abas button { background: var(--painel2); color: var(--sutil); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+    .abas button.ativo { color: #fff; border-color: var(--roxo); background: rgba(109, 94, 245, 0.2); }
+    .passos { counter-reset: passo; list-style: none; padding: 0; margin: 0; }
+    .passos li { counter-increment: passo; position: relative; padding: 10px 12px 10px 48px; margin: 8px 0; background: var(--painel2); border: 1px solid var(--borda); border-radius: 10px; }
+    .passos li::before { content: counter(passo); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--roxo); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
+    .aviso { display: flex; gap: 10px; align-items: flex-start; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 12px; padding: 12px 14px; color: #FDE68A; font-size: 14.5px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+    .tag.premium { background: rgba(251, 191, 36, 0.15); color: var(--ambar); border: 1px solid rgba(251, 191, 36, 0.5); }
+    .tag.gratis { background: rgba(52, 211, 153, 0.12); color: var(--verde); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .versao-viva { font-family: 'JetBrains Mono', monospace; color: var(--ciano); }
+    footer { border-top: 1px solid var(--borda); margin-top: 50px; padding: 20px; text-align: center; color: var(--sutil); font-size: 13.5px; }
+    @media (max-width: 640px) { .nav .rotulo { display: none; } th:nth-child(3), td:nth-child(3) { display: none; } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="./"><span class="icone"><span class="ms" style="color:#fff;font-size:18px">extension</span></span><span>FastAIX <span style="color:var(--sutil);font-weight:700">/ FAST-CLI</span></span></a>
+    <span class="espaco"></span>
+    <label><span class="ms" style="color:var(--sutil)">language</span>
+      <select id="idioma" aria-label="Idioma">
+        <option value="pt">Português</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </label>
+    <a class="btn primario" href="./"><span class="ms">rocket_launch</span><span class="rotulo" data-t="abrirStudio"></span></a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <span class="selo"><span class="ms">verified</span><span data-t="selo"></span> <span class="versao-viva" id="versao-viva">v8.5.0</span></span>
+      <h1 data-t="titulo"></h1>
+      <p data-t="subtitulo"></p>
+      <div class="acoes">
+        <a class="btn primario" href="./"><span class="ms">rocket_launch</span><span data-t="usarNoFastaix"></span></a>
+        <a class="btn" href="https://github.com/jewelshkjony/fast-cli" target="_blank" rel="noopener"><span class="ms">code</span><span data-t="repoOficial"></span></a>
+        <a class="btn" href="https://github.com/jewelshkjony/fast-cli/wiki" target="_blank" rel="noopener"><span class="ms">menu_book</span>Wiki</a>
+      </div>
+    </header>
+
+    <section>
+      <h2><span class="ms">info</span><span data-t="oQueEhTitulo"></span></h2>
+      <div class="cartao">
+        <p data-t="oQueEh1" style="margin-top:0"></p>
+        <p data-t="oQueEh2" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">alternate_email</span><span data-t="anotacoesTitulo"></span></h2>
+      <div class="cartao">
+        <p data-t="anotacoesDesc" style="margin-top:0"></p>
+        <table>
+          <thead><tr><th data-t="antes"></th><th data-t="noFast"></th><th data-t="usoCol"></th></tr></thead>
+          <tbody>
+            <tr><td><code>@DesignerComponent</code></td><td><code>@Component</code></td><td data-t="anComp"></td></tr>
+            <tr><td><code>@DesignerProperty</code></td><td><code>@Designer</code></td><td data-t="anDesigner"></td></tr>
+            <tr><td><code>@SimpleProperty</code></td><td><code>@Property</code></td><td data-t="anProp"></td></tr>
+            <tr><td><code>@SimpleFunction</code></td><td><code>@Function</code></td><td data-t="anFunc"></td></tr>
+            <tr><td><code>@SimpleEvent</code></td><td><code>@Event</code></td><td data-t="anEvent"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">star</span><span data-t="recursosTitulo"></span></h2>
+      <div class="grade">
+        <div class="cartao"><h3><span class="ms">terminal</span><span data-t="recLinguagens"></span><span class="tag gratis" data-t="gratis"></span></h3><p data-t="recLinguagensDesc"></p></div>
+        <div class="cartao"><h3><span class="ms">compress</span><span data-t="recOtimizacao"></span><span class="tag gratis" data-t="gratis"></span></h3><p data-t="recOtimizacaoDesc"></p></div>
+        <div class="cartao"><h3><span class="ms">description</span><span data-t="recDocs"></span><span class="tag gratis" data-t="gratis"></span></h3><p data-t="recDocsDesc"></p></div>
+        <div class="cartao"><h3><span class="ms">sync_alt</span><span data-t="recMigracao"></span><span class="tag gratis" data-t="gratis"></span></h3><p data-t="recMigracaoDesc"></p></div>
+        <div class="cartao"><h3><span class="ms">hub</span><span data-t="recDeps"></span><span class="tag premium">Premium</span></h3><p data-t="recDepsDesc"></p></div>
+        <div class="cartao"><h3><span class="ms">workspace_premium</span><span data-t="recPremiumOutros"></span><span class="tag premium">Premium</span></h3><p data-t="recPremiumOutrosDesc"></p></div>
+      </div>
+      <p style="color:var(--sutil);font-size:14px" data-t="premiumNota"></p>
+    </section>
+
+    <section>
+      <h2><span class="ms">download</span><span data-t="instalarTitulo"></span></h2>
+      <div class="cartao">
+        <p data-t="instalarPre" style="margin-top:0"></p>
+        <div class="abas" role="tablist">
+          <button type="button" class="ativo" data-os="linux">Linux / macOS</button>
+          <button type="button" data-os="win">Windows</button>
+          <button type="button" data-os="termux">Android (Termux)</button>
+        </div>
+        <div data-os-painel="linux"><div class="codigo"><pre>curl https://raw.githubusercontent.com/jewelshkjony/fast-cli/main/scripts/install/install.sh -fsSL | sh</pre></div></div>
+        <div data-os-painel="win" hidden><div class="codigo"><pre>iwr https://raw.githubusercontent.com/jewelshkjony/fast-cli/main/scripts/install/win.ps1 -useb | iex</pre></div></div>
+        <div data-os-painel="termux" hidden><div class="codigo"><pre>pkg upgrade -y
+pkg install openjdk-17 -y
+curl https://raw.githubusercontent.com/jewelshkjony/fast-cli/main/scripts/install/install.sh -fsSL | sh</pre></div></div>
+        <p data-t="instalarPos" style="margin-bottom:0"></p>
+        <div class="codigo"><pre>fast -v
+fast upgrade</pre></div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">rocket_launch</span><span data-t="primeiroTitulo"></span></h2>
+      <div class="cartao">
+        <div class="codigo"><pre>fast create MinhaExtensao -p com.exemplo.minha -a SeuNome -l Java
+cd MinhaExtensao
+fast build</pre></div>
+        <p data-t="primeiroDesc" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">list_alt</span><span data-t="comandosTitulo"></span></h2>
+      <div class="cartao" style="overflow-x:auto">
+        <table>
+          <thead><tr><th data-t="comando"></th><th data-t="paraQue"></th><th data-t="exemplo"></th></tr></thead>
+          <tbody>
+            <tr><td><code>create</code></td><td data-t="cCreate"></td><td><code>fast create Teste -p com.teste -a Ana -l Java</code></td></tr>
+            <tr><td><code>add</code></td><td data-t="cAdd"></td><td><code>fast add component Mapa</code></td></tr>
+            <tr><td><code>sync</code></td><td data-t="cSync"></td><td><code>fast sync -mani</code></td></tr>
+            <tr><td><code>build</code></td><td data-t="cBuild"></td><td><code>fast build -r -b</code></td></tr>
+            <tr><td><code>copy</code></td><td data-t="cCopy"></td><td><code>fast copy</code></td></tr>
+            <tr><td><code>clean</code></td><td data-t="cClean"></td><td><code>fast clean -x</code></td></tr>
+            <tr><td><code>jetify</code></td><td data-t="cJetify"></td><td><code>fast jetify</code></td></tr>
+            <tr><td><code>migrate</code></td><td data-t="cMigrate"></td><td><code>fast migrate</code></td></tr>
+            <tr><td><code>upgrade</code></td><td data-t="cUpgrade"></td><td><code>fast upgrade -f</code></td></tr>
+            <tr><td><code>check</code></td><td data-t="cCheck"></td><td><code>fast check out/minha.aix</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">tune</span><span data-t="argsTitulo"></span></h2>
+      <div class="grade">
+        <div class="cartao">
+          <h3><span class="ms">public</span><span data-t="argsGlobais"></span></h3>
+          <ul>
+            <li><code>-d</code> <span data-t="aD"></span></li>
+            <li><code>-yml kodular.yml</code> <span data-t="aYml"></span></li>
+            <li><code>-minSdk 21</code> <span data-t="aMinSdk"></span></li>
+            <li><code>-gradle</code> / <code>-maven</code> <span data-t="aResolver"></span></li>
+          </ul>
+        </div>
+        <div class="cartao">
+          <h3><span class="ms">build</span><span data-t="argsBuild"></span></h3>
+          <ul>
+            <li><code>-r</code> <span data-t="aR"></span></li>
+            <li><code>-s</code> <span data-t="aS"></span></li>
+            <li><code>-b</code> <span data-t="aB"></span></li>
+            <li><code>-dx</code> <span data-t="aDx"></span></li>
+            <li><code>-m</code> <span data-t="aM"></span></li>
+            <li><code>-mini</code>, <code>--core-lib</code>, <code>-shadow</code> <span data-t="aPremium"></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">settings</span><span data-t="ymlTitulo"></span></h2>
+      <div class="cartao">
+        <p data-t="ymlDesc" style="margin-top:0"></p>
+        <div class="codigo"><pre>author: SeuNome
+min_sdk: 14
+R8: true
+proguard: true
+desugar_dex: true
+gen_docs: true
+deannonate: true
+omit_provided_classes: false
+dependencies:
+  - minha-biblioteca.jar</pre></div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">new_releases</span><span data-t="novidadesTitulo"></span></h2>
+      <div class="cartao">
+        <ul style="margin:0">
+          <li><b>8.5.0</b> <span style="color:var(--sutil)">(14/12/2026)</span>: <span data-t="n85"></span></li>
+          <li><b>8.4.0</b> <span style="color:var(--sutil)">(07/12/2026)</span>: <span data-t="n84"></span></li>
+          <li><b>8.3.0</b> <span style="color:var(--sutil)">(04/12/2026)</span>: <span data-t="n83"></span></li>
+          <li><b>8.2.0</b> <span style="color:var(--sutil)">(03/12/2026)</span>: <span data-t="n82"></span></li>
+          <li><b>8.1.0</b> <span style="color:var(--sutil)">(03/11/2026)</span>: <span data-t="n81"></span></li>
+        </ul>
+        <p style="margin-bottom:0"><a href="https://github.com/jewelshkjony/fast-cli/blob/main/ReleaseNotes.md" target="_blank" rel="noopener" data-t="todasNotas"></a></p>
+      </div>
+    </section>
+
+    <section id="github-actions">
+      <h2><span class="ms">deployed_code</span><span data-t="fastaixTitulo"></span></h2>
+      <div class="cartao">
+        <p data-t="fastaixDesc" style="margin-top:0"></p>
+        <ol class="passos">
+          <li data-t="p1"></li>
+          <li data-t="p2"></li>
+          <li data-t="p3"></li>
+          <li data-t="p4"></li>
+          <li data-t="p5"></li>
+        </ol>
+        <div class="acoes" style="justify-content:flex-start">
+          <a class="btn primario" href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=FastAIX%20Studio" target="_blank" rel="noopener noreferrer"><span class="ms">key</span><span data-t="criarToken"></span></a>
+          <a class="btn" href="./"><span class="ms">rocket_launch</span><span data-t="abrirStudio"></span></a>
+        </div>
+        <p style="color:var(--sutil);font-size:14px;margin-bottom:0" data-t="tokenSeguranca"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="ms">gavel</span><span data-t="licencaTitulo"></span></h2>
+      <div class="aviso"><span class="ms" style="color:var(--ambar)">info</span><div data-t="licencaTexto"></div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div data-t="rodape1"></div>
+    <div style="margin-top:6px"><a href="./">FastAIX Studio</a> · <a href="https://github.com/jewelshkjony/fast-cli" target="_blank" rel="noopener">github.com/jewelshkjony/fast-cli</a> · <a href="https://www.youtube.com/@prof.iagolira" target="_blank" rel="noopener">YouTube @prof.iagolira</a></div>
+  </footer>
+
+<script>
+(function () {
+  'use strict';
+  // [pt, en, es, hi]
+  const T = {
+    abrirStudio: ['Abrir o FastAIX', 'Open FastAIX', 'Abrir FastAIX', 'FastAIX खोलें'],
+    selo: ['Versão mais nova:', 'Newest version:', 'Versión más nueva:', 'नवीनतम संस्करण:'],
+    titulo: ['FAST-CLI: o compilador de extensões do Jewel', "FAST-CLI: Jewel's extension compiler", 'FAST-CLI: el compilador de extensiones de Jewel', 'FAST-CLI: Jewel का एक्सटेंशन कंपाइलर'],
+    subtitulo: [
+      'FAST (Feature-rich AppInventor Source Terminal) cria, compila e publica extensões .aix para MIT App Inventor, Kodular, Niotron e AndroidBuilder pelo terminal. O FastAIX Studio usa o FAST-CLI para compilar suas extensões.',
+      'FAST (Feature-rich AppInventor Source Terminal) creates, builds and publishes .aix extensions for MIT App Inventor, Kodular, Niotron and AndroidBuilder from the terminal. FastAIX Studio uses FAST-CLI to build your extensions.',
+      'FAST (Feature-rich AppInventor Source Terminal) crea, compila y publica extensiones .aix para MIT App Inventor, Kodular, Niotron y AndroidBuilder desde la terminal. FastAIX Studio usa FAST-CLI para compilar tus extensiones.',
+      'FAST (Feature-rich AppInventor Source Terminal) टर्मिनल से MIT App Inventor, Kodular, Niotron और AndroidBuilder के लिए .aix एक्सटेंशन बनाता, कंपाइल और प्रकाशित करता है। FastAIX Studio आपके एक्सटेंशन FAST-CLI से बनाता है।'],
+    usarNoFastaix: ['Compilar no FastAIX', 'Build in FastAIX', 'Compilar en FastAIX', 'FastAIX में बिल्ड करें'],
+    repoOficial: ['Repositório oficial', 'Official repository', 'Repositorio oficial', 'आधिकारिक रिपॉजिटरी'],
+    oQueEhTitulo: ['O que é o FAST-CLI', 'What FAST-CLI is', 'Qué es FAST-CLI', 'FAST-CLI क्या है'],
+    oQueEh1: [
+      'É uma ferramenta de linha de comando feita pelo Jewel (jewelshkjony) para quem cria extensões. Ela compila código Java, Kotlin, Xtend, Haxe e Scala, junta dependências JAR e AAR, otimiza com ProGuard ou R8, gera a documentação em Markdown e empacota tudo num arquivo .aix pronto para importar.',
+      'It is a command-line tool made by Jewel (jewelshkjony) for extension developers. It compiles Java, Kotlin, Xtend, Haxe and Scala code, merges JAR and AAR dependencies, optimizes with ProGuard or R8, writes the docs in Markdown and packs everything into an .aix file ready to import.',
+      'Es una herramienta de línea de comandos hecha por Jewel (jewelshkjony) para quien crea extensiones. Compila código Java, Kotlin, Xtend, Haxe y Scala, une dependencias JAR y AAR, optimiza con ProGuard o R8, genera la documentación en Markdown y empaqueta todo en un archivo .aix listo para importar.',
+      'यह Jewel (jewelshkjony) का बनाया कमांड-लाइन टूल है। यह Java, Kotlin, Xtend, Haxe और Scala कोड कंपाइल करता है, JAR और AAR निर्भरताएँ जोड़ता है, ProGuard या R8 से ऑप्टिमाइज़ करता है, Markdown में डॉक्स बनाता है और सब कुछ इम्पोर्ट के लिए तैयार .aix फ़ाइल में पैक करता है।'],
+    oQueEh2: [
+      'A ideia de instalação e a estrutura de projeto se inspiram no Rush, de Shreyash Saitwal. O FAST roda no Windows, Linux, macOS e Android (Termux), e também em servidores e no GitHub Actions.',
+      'The installation idea and project structure are inspired by Rush, by Shreyash Saitwal. FAST runs on Windows, Linux, macOS and Android (Termux), and also on servers and in GitHub Actions.',
+      'La idea de instalación y la estructura de proyecto se inspiran en Rush, de Shreyash Saitwal. FAST corre en Windows, Linux, macOS y Android (Termux), y también en servidores y en GitHub Actions.',
+      'इंस्टॉलेशन और प्रोजेक्ट संरचना Shreyash Saitwal के Rush से प्रेरित है। FAST, Windows, Linux, macOS और Android (Termux) पर, और सर्वर व GitHub Actions में भी चलता है।'],
+    anotacoesTitulo: ['Anotações mais curtas', 'Shorter annotations', 'Anotaciones más cortas', 'छोटे एनोटेशन'],
+    anotacoesDesc: [
+      'Com o FAST, a única anotação obrigatória na classe é @DesignerComponent ou @Component. Isso permite ter vários componentes numa mesma extensão. As anotações antigas continuam funcionando.',
+      'With FAST, the only required class annotation is @DesignerComponent or @Component. This lets one extension hold several components. The old annotations still work.',
+      'Con FAST, la única anotación obligatoria en la clase es @DesignerComponent o @Component. Esto permite varios componentes en una misma extensión. Las anotaciones antiguas siguen funcionando.',
+      'FAST में क्लास पर सिर्फ @DesignerComponent या @Component ज़रूरी है। इससे एक एक्सटेंशन में कई कंपोनेंट हो सकते हैं। पुराने एनोटेशन भी काम करते हैं।'],
+    antes: ['Antes', 'Before', 'Antes', 'पहले'],
+    noFast: ['No FAST', 'In FAST', 'En FAST', 'FAST में'],
+    usoCol: ['Para que serve', 'What it is for', 'Para qué sirve', 'किसलिए'],
+    anComp: ['Declara a classe do componente', 'Declares the component class', 'Declara la clase del componente', 'कंपोनेंट क्लास घोषित करता है'],
+    anDesigner: ['Propriedade editável no Designer', 'Property you edit in the Designer', 'Propiedad editable en el Designer', 'Designer में बदली जाने वाली प्रॉपर्टी'],
+    anProp: ['Propriedade nos blocos', 'Property in the blocks', 'Propiedad en los bloques', 'ब्लॉक में प्रॉपर्टी'],
+    anFunc: ['Bloco de método', 'Method block', 'Bloque de método', 'मेथड ब्लॉक'],
+    anEvent: ['Bloco de evento', 'Event block', 'Bloque de evento', 'इवेंट ब्लॉक'],
+    recursosTitulo: ['Recursos principais', 'Main features', 'Funciones principales', 'मुख्य सुविधाएँ'],
+    gratis: ['grátis', 'free', 'gratis', 'मुफ़्त'],
+    recLinguagens: ['Linguagens e Java moderno', 'Languages and modern Java', 'Lenguajes y Java moderno', 'भाषाएँ और आधुनिक Java'],
+    recLinguagensDesc: [
+      'Java e Kotlin, recursos do Java 8 com desugaring, compilação em JRE 8 a 17 ou mais e escolha do nível de API do Android para compilar.',
+      'Java and Kotlin, Java 8 features with desugaring, builds on JRE 8 to 17 and newer, and a choice of Android compile API level.',
+      'Java y Kotlin, funciones de Java 8 con desugaring, compilación en JRE 8 a 17 o más y elección del nivel de API de Android para compilar.',
+      'Java और Kotlin, desugaring के साथ Java 8 सुविधाएँ, JRE 8 से 17+ पर बिल्ड और Android compile API स्तर का चुनाव।'],
+    recOtimizacao: ['Extensões menores', 'Smaller extensions', 'Extensiones más pequeñas', 'छोटे एक्सटेंशन'],
+    recOtimizacaoDesc: [
+      'ProGuard e R8, remoção das @anotações do .aix, filtro de classes que o App Inventor já fornece e checksum SHA-256 de cada extensão.',
+      'ProGuard and R8, removal of @annotations from the .aix, filtering of classes App Inventor already provides, and a SHA-256 checksum for each extension.',
+      'ProGuard y R8, eliminación de las @anotaciones del .aix, filtro de clases que App Inventor ya trae y checksum SHA-256 de cada extensión.',
+      'ProGuard और R8, .aix से @एनोटेशन हटाना, App Inventor में पहले से मौजूद क्लास छांटना और हर एक्सटेंशन का SHA-256 चेकसम।'],
+    recDocs: ['Documentação e blocos', 'Docs and blocks', 'Documentación y bloques', 'डॉक्स और ब्लॉक'],
+    recDocsDesc: [
+      'Gera a documentação em Markdown e, com -b, as imagens PNG dos blocos para cada plataforma. Também mostra os metadados de qualquer .aix com o comando check.',
+      'Writes the docs in Markdown and, with -b, PNG images of the blocks for each platform. The check command also shows the metadata of any .aix.',
+      'Genera la documentación en Markdown y, con -b, imágenes PNG de los bloques para cada plataforma. El comando check muestra los metadatos de cualquier .aix.',
+      'Markdown में डॉक्स बनाता है और -b से हर प्लेटफ़ॉर्म के ब्लॉक की PNG इमेज। check कमांड किसी भी .aix का मेटाडेटा दिखाता है।'],
+    recMigracao: ['Migração de projetos', 'Project migration', 'Migración de proyectos', 'प्रोजेक्ट माइग्रेशन'],
+    recMigracaoDesc: [
+      'Converte projetos do Rush, do extension-template e do código-fonte do App Inventor em segundos, e migra bibliotecas antigas para AndroidX com jetify.',
+      'Converts Rush, extension-template and App Inventor source projects in seconds, and moves old libraries to AndroidX with jetify.',
+      'Convierte proyectos de Rush, extension-template y del código fuente de App Inventor en segundos, y migra bibliotecas antiguas a AndroidX con jetify.',
+      'Rush, extension-template और App Inventor सोर्स प्रोजेक्ट को सेकंडों में बदलता है, और jetify से पुरानी लाइब्रेरी को AndroidX में ले जाता है।'],
+    recDeps: ['Dependências remotas', 'Remote dependencies', 'Dependencias remotas', 'रिमोट निर्भरताएँ'],
+    recDepsDesc: [
+      'Resolvedor Maven e Gradle, merge de manifestos, relocação de pacotes e anexar AARs inteiros.',
+      'Maven and Gradle resolver, manifest merging, package relocation and attaching whole AARs.',
+      'Resolutor Maven y Gradle, unión de manifiestos, reubicación de paquetes y adjuntar AARs completos.',
+      'Maven और Gradle रिज़ॉल्वर, मैनिफ़ेस्ट मर्जिंग, पैकेज रीलोकेशन और पूरे AAR जोड़ना।'],
+    recPremiumOutros: ['Outros recursos premium', 'Other premium features', 'Otras funciones premium', 'अन्य प्रीमियम सुविधाएँ'],
+    recPremiumOutrosDesc: [
+      'Java moderno (9 a 28), Xtend, Haxe, Scala, C/C++ nativo, Core Library Desugaring, ofuscação de strings (FastGuard), shadow blocks e copiar blocos.',
+      'Modern Java (9 to 28), Xtend, Haxe, Scala, native C/C++, Core Library Desugaring, string obfuscation (FastGuard), shadow blocks and copying blocks.',
+      'Java moderno (9 a 28), Xtend, Haxe, Scala, C/C++ nativo, Core Library Desugaring, ofuscación de cadenas (FastGuard), shadow blocks y copiar bloques.',
+      'आधुनिक Java (9 से 28), Xtend, Haxe, Scala, नेटिव C/C++, Core Library Desugaring, स्ट्रिंग ऑबफ़स्केशन (FastGuard), shadow blocks और ब्लॉक कॉपी।'],
+    premiumNota: [
+      'Os recursos premium são do próprio FAST-CLI e são vendidos pelo Jewel (planos semanal, mensal, anual ou vitalício). O FastAIX Studio não cobra nada e não vende esses recursos.',
+      'Premium features belong to FAST-CLI itself and are sold by Jewel (weekly, monthly, yearly or lifetime plans). FastAIX Studio charges nothing and does not sell these features.',
+      'Las funciones premium son del propio FAST-CLI y las vende Jewel (planes semanal, mensual, anual o de por vida). FastAIX Studio no cobra nada y no vende esas funciones.',
+      'प्रीमियम सुविधाएँ FAST-CLI की अपनी हैं और Jewel इन्हें बेचते हैं (साप्ताहिक, मासिक, वार्षिक या आजीवन)। FastAIX Studio कुछ भी नहीं लेता और ये सुविधाएँ नहीं बेचता।'],
+    instalarTitulo: ['Instalar no seu computador', 'Install on your computer', 'Instalar en tu computadora', 'अपने कंप्यूटर पर इंस्टॉल करें'],
+    instalarPre: [
+      'Você precisa de um JDK instalado (o JDK 11 é o recomendado para as versões 7 e mais novas). Depois rode o comando do seu sistema:',
+      'You need a JDK installed (JDK 11 is recommended for version 7 and newer). Then run the command for your system:',
+      'Necesitas un JDK instalado (se recomienda JDK 11 para la versión 7 y posteriores). Luego ejecuta el comando de tu sistema:',
+      'आपको JDK चाहिए (संस्करण 7 और नए के लिए JDK 11 अनुशंसित है)। फिर अपने सिस्टम का कमांड चलाएं:'],
+    instalarPos: [
+      'Para ver a versão instalada e atualizar para a mais nova:',
+      'To see the installed version and update to the newest one:',
+      'Para ver la versión instalada y actualizar a la más nueva:',
+      'इंस्टॉल संस्करण देखने और नवीनतम में अपडेट करने के लिए:'],
+    primeiroTitulo: ['Primeira extensão', 'First extension', 'Primera extensión', 'पहला एक्सटेंशन'],
+    primeiroDesc: [
+      'O arquivo .aix fica na pasta out. É só importar no App Inventor, Kodular, Niotron ou AndroidBuilder.',
+      'The .aix file is in the out folder. Import it into App Inventor, Kodular, Niotron or AndroidBuilder.',
+      'El archivo .aix queda en la carpeta out. Solo impórtalo en App Inventor, Kodular, Niotron o AndroidBuilder.',
+      '.aix फ़ाइल out फ़ोल्डर में होती है। इसे App Inventor, Kodular, Niotron या AndroidBuilder में इम्पोर्ट करें।'],
+    comandosTitulo: ['Comandos', 'Commands', 'Comandos', 'कमांड'],
+    comando: ['Comando', 'Command', 'Comando', 'कमांड'],
+    paraQue: ['Para que serve', 'What it does', 'Para qué sirve', 'क्या करता है'],
+    exemplo: ['Exemplo', 'Example', 'Ejemplo', 'उदाहरण'],
+    cCreate: ['Cria um projeto novo', 'Creates a new project', 'Crea un proyecto nuevo', 'नया प्रोजेक्ट बनाता है'],
+    cAdd: ['Adiciona um componente ou helper ao projeto', 'Adds a component or helper to the project', 'Agrega un componente o helper al proyecto', 'प्रोजेक्ट में कंपोनेंट या हेल्पर जोड़ता है'],
+    cSync: ['Baixa e sincroniza as dependências', 'Downloads and syncs dependencies', 'Descarga y sincroniza las dependencias', 'निर्भरताएँ डाउनलोड और सिंक करता है'],
+    cBuild: ['Compila e gera o .aix', 'Builds and writes the .aix', 'Compila y genera el .aix', 'बिल्ड करके .aix बनाता है'],
+    cCopy: ['Copia blocos para a área de transferência', 'Copies blocks to the clipboard', 'Copia bloques al portapapeles', 'ब्लॉक क्लिपबोर्ड में कॉपी करता है'],
+    cClean: ['Limpa os caches do projeto', 'Clears the project caches', 'Limpia las cachés del proyecto', 'प्रोजेक्ट कैश साफ़ करता है'],
+    cJetify: ['Migra bibliotecas de suporte para AndroidX', 'Moves support libraries to AndroidX', 'Migra bibliotecas de soporte a AndroidX', 'सपोर्ट लाइब्रेरी को AndroidX में ले जाता है'],
+    cMigrate: ['Converte projetos Rush, template ou FAST antigo', 'Converts Rush, template or old FAST projects', 'Convierte proyectos Rush, template o FAST antiguo', 'Rush, template या पुराने FAST प्रोजेक्ट बदलता है'],
+    cUpgrade: ['Atualiza o FAST-CLI', 'Updates FAST-CLI', 'Actualiza FAST-CLI', 'FAST-CLI अपडेट करता है'],
+    cCheck: ['Mostra os metadados e o SHA-256 de um .aix', 'Shows the metadata and SHA-256 of an .aix', 'Muestra los metadatos y el SHA-256 de un .aix', '.aix का मेटाडेटा और SHA-256 दिखाता है'],
+    argsTitulo: ['Argumentos mais usados', 'Most used arguments', 'Argumentos más usados', 'सबसे ज़्यादा इस्तेमाल होने वाले आर्ग्युमेंट'],
+    argsGlobais: ['Valem para todos os comandos', 'Work with every command', 'Valen para todos los comandos', 'हर कमांड के साथ'],
+    argsBuild: ['Do comando build', 'For the build command', 'Del comando build', 'build कमांड के लिए'],
+    aD: ['mostra o log detalhado', 'shows the detailed log', 'muestra el log detallado', 'विस्तृत लॉग दिखाता है'],
+    aYml: ['usa outro arquivo de configuração', 'uses another config file', 'usa otro archivo de configuración', 'दूसरी कॉन्फ़िग फ़ाइल इस्तेमाल करता है'],
+    aMinSdk: ['troca o SDK mínimo do Android', 'overrides the minimum Android SDK', 'cambia el SDK mínimo de Android', 'न्यूनतम Android SDK बदलता है'],
+    aResolver: ['escolhe o resolvedor de dependências', 'picks the dependency resolver', 'elige el resolutor de dependencias', 'निर्भरता रिज़ॉल्वर चुनता है'],
+    aR: ['otimiza com ProGuard', 'optimizes with ProGuard', 'optimiza con ProGuard', 'ProGuard से ऑप्टिमाइज़'],
+    aS: ['otimiza com R8', 'optimizes with R8', 'optimiza con R8', 'R8 से ऑप्टिमाइज़'],
+    aB: ['gera PNGs dos blocos', 'writes block PNGs', 'genera PNG de los bloques', 'ब्लॉक PNG बनाता है'],
+    aDx: ['gera DEX com o R8', 'writes DEX with R8', 'genera DEX con R8', 'R8 से DEX बनाता है'],
+    aM: ['mantém as classes declaradas no manifesto', 'keeps classes declared in the manifest', 'mantiene las clases declaradas en el manifiesto', 'मैनिफ़ेस्ट में घोषित क्लास रखता है'],
+    aPremium: ['recursos premium', 'premium features', 'funciones premium', 'प्रीमियम सुविधाएँ'],
+    ymlTitulo: ['O arquivo fast.yml', 'The fast.yml file', 'El archivo fast.yml', 'fast.yml फ़ाइल'],
+    ymlDesc: [
+      'Cada projeto tem um fast.yml com o autor, o SDK mínimo, as dependências, os assets e as otimizações. No FastAIX ele é montado pela aba Designer, mas você pode editar à mão.',
+      'Every project has a fast.yml with the author, minimum SDK, dependencies, assets and optimizations. In FastAIX the Designer tab builds it, and you can also edit it by hand.',
+      'Cada proyecto tiene un fast.yml con el autor, el SDK mínimo, las dependencias, los assets y las optimizaciones. En FastAIX lo arma la pestaña Designer, y también puedes editarlo a mano.',
+      'हर प्रोजेक्ट में लेखक, न्यूनतम SDK, निर्भरताएँ, assets और ऑप्टिमाइज़ेशन वाली fast.yml होती है। FastAIX में Designer टैब इसे बनाता है, और आप इसे हाथ से भी बदल सकते हैं।'],
+    novidadesTitulo: ['Novidades recentes', 'Recent changes', 'Novedades recientes', 'हाल के बदलाव'],
+    n85: ['sintaxe moderna do Java 9 a 28 e resolvedor Gradle 8.14.9', 'modern Java 9 to 28 syntax and Gradle resolver 8.14.9', 'sintaxis moderna de Java 9 a 28 y resolutor Gradle 8.14.9', 'आधुनिक Java 9 से 28 सिंटैक्स और Gradle रिज़ॉल्वर 8.14.9'],
+    n84: ['suporte a Scala e compilador Xtend mais rápido', 'Scala support and a faster Xtend compiler', 'soporte para Scala y compilador Xtend más rápido', 'Scala सपोर्ट और तेज़ Xtend कंपाइलर'],
+    n83: ['comando add para criar componentes e helpers', 'add command to create components and helpers', 'comando add para crear componentes y helpers', 'कंपोनेंट और हेल्पर बनाने के लिए add कमांड'],
+    n82: ['suporte a Haxe, comando check, SHA-256 automático e builds mais rápidos', 'Haxe support, check command, automatic SHA-256 and faster builds', 'soporte para Haxe, comando check, SHA-256 automático y compilaciones más rápidas', 'Haxe सपोर्ट, check कमांड, अपने आप SHA-256 और तेज़ बिल्ड'],
+    n81: ['vários arquivos de configuração no mesmo projeto (fast build -yml kodular.yml)', 'several config files in one project (fast build -yml kodular.yml)', 'varios archivos de configuración en el mismo proyecto (fast build -yml kodular.yml)', 'एक प्रोजेक्ट में कई कॉन्फ़िग फ़ाइलें (fast build -yml kodular.yml)'],
+    todasNotas: ['Ver todas as notas de versão', 'See all release notes', 'Ver todas las notas de versión', 'सभी रिलीज़ नोट्स देखें'],
+    fastaixTitulo: ['Como o FastAIX usa o FAST-CLI no GitHub Actions', 'How FastAIX runs FAST-CLI in GitHub Actions', 'Cómo FastAIX usa FAST-CLI en GitHub Actions', 'FastAIX, GitHub Actions में FAST-CLI कैसे चलाता है'],
+    fastaixDesc: [
+      'O FastAIX não tem servidor. Ele compila no GitHub Actions da sua própria conta, que é grátis, e sempre com o FAST-CLI mais novo.',
+      'FastAIX has no server. It builds in GitHub Actions on your own account, which is free, and always with the newest FAST-CLI.',
+      'FastAIX no tiene servidor. Compila en GitHub Actions de tu propia cuenta, que es gratis, y siempre con el FAST-CLI más nuevo.',
+      'FastAIX का कोई सर्वर नहीं है। यह आपके अपने खाते के मुफ़्त GitHub Actions में, हमेशा नवीनतम FAST-CLI से बिल्ड करता है।'],
+    p1: [
+      'Crie um token clássico no GitHub com os escopos repo e workflow (o botão abaixo já abre a tela com eles marcados).',
+      'Create a classic GitHub token with the repo and workflow scopes (the button below opens the page with them checked).',
+      'Crea un token clásico en GitHub con los permisos repo y workflow (el botón de abajo abre la página con ellos marcados).',
+      'GitHub पर repo और workflow स्कोप वाला क्लासिक टोकन बनाएं (नीचे का बटन इन्हें चुनकर पेज खोलता है)।'],
+    p2: [
+      'No FastAIX, abra a aba Compilação, cole o token e clique em Conectar e testar.',
+      'In FastAIX, open the Build tab, paste the token and click Connect and test.',
+      'En FastAIX, abre la pestaña Compilación, pega el token y haz clic en Conectar y probar.',
+      'FastAIX में बिल्ड टैब खोलें, टोकन चिपकाएं और जोड़ें और जांचें पर क्लिक करें।'],
+    p3: [
+      'Na primeira compilação, o FastAIX cria o repositório privado fastaix-builds na sua conta.',
+      'On the first build, FastAIX creates the private repository fastaix-builds in your account.',
+      'En la primera compilación, FastAIX crea el repositorio privado fastaix-builds en tu cuenta.',
+      'पहले बिल्ड पर FastAIX आपके खाते में निजी रिपॉजिटरी fastaix-builds बनाता है।'],
+    p4: [
+      'Cada compilação envia o projeto e o workflow mais novo do FastAIX. O workflow descobre a versão mais nova do FAST-CLI, guarda em cache e roda o comando que você escolheu.',
+      'Each build uploads the project and the newest FastAIX workflow. The workflow finds the newest FAST-CLI release, caches it and runs the command you chose.',
+      'Cada compilación envía el proyecto y el workflow más nuevo de FastAIX. El workflow busca la versión más nueva de FAST-CLI, la guarda en caché y ejecuta el comando que elegiste.',
+      'हर बिल्ड प्रोजेक्ट और नवीनतम FastAIX workflow भेजता है। workflow नवीनतम FAST-CLI ढूंढता है, कैश करता है और आपका चुना कमांड चलाता है।'],
+    p5: [
+      'O FastAIX baixa o .aix e o log, mostra no terminal e apaga os ramos temporários.',
+      'FastAIX downloads the .aix and the log, shows them in the terminal and deletes the temporary branches.',
+      'FastAIX descarga el .aix y el log, los muestra en la terminal y borra las ramas temporales.',
+      'FastAIX .aix और लॉग डाउनलोड करता है, टर्मिनल में दिखाता है और अस्थायी ब्रांच हटा देता है।'],
+    criarToken: ['Criar token clássico', 'Create classic token', 'Crear token clásico', 'क्लासिक टोकन बनाएं'],
+    tokenSeguranca: [
+      'O token fica só no seu navegador e só é enviado para api.github.com. Dê ao token uma data de validade e apague-o no GitHub quando não precisar mais. Repositório privado usa os minutos de Actions do seu plano (2.000 por mês no plano grátis).',
+      'The token stays in your browser and is only sent to api.github.com. Give the token an expiration date and delete it on GitHub when you no longer need it. A private repository uses your plan\u2019s Actions minutes (2,000 a month on the free plan).',
+      'El token queda solo en tu navegador y solo se envía a api.github.com. Ponle fecha de vencimiento y bórralo en GitHub cuando ya no lo necesites. Un repositorio privado usa los minutos de Actions de tu plan (2.000 al mes en el plan gratis).',
+      'टोकन सिर्फ आपके ब्राउज़र में रहता है और सिर्फ api.github.com को जाता है। टोकन की समाप्ति तारीख रखें और ज़रूरत न हो तो GitHub पर हटा दें। निजी रिपॉजिटरी आपके प्लान के Actions मिनट इस्तेमाल करती है (मुफ़्त प्लान में हर महीने 2,000)।'],
+    licencaTitulo: ['Licença do FAST-CLI', 'FAST-CLI license', 'Licencia de FAST-CLI', 'FAST-CLI लाइसेंस'],
+    licencaTexto: [
+      'O FAST-CLI é do Jewel e tem licença própria: uso pessoal é livre, e uso comercial, modificação ou redistribuição precisam de permissão escrita dele. O FastAIX não copia nem redistribui o FAST-CLI: cada usuário baixa a versão oficial dos releases do Jewel no próprio GitHub Actions. Dar crédito nas extensões é opcional, e o Jewel sugere "Built using: FAST".',
+      'FAST-CLI belongs to Jewel and has its own license: personal use is free, and commercial use, modification or redistribution need his written permission. FastAIX does not copy or redistribute FAST-CLI: each user downloads the official version from Jewel\u2019s releases in their own GitHub Actions. Crediting FAST in your extensions is optional, and Jewel suggests "Built using: FAST".',
+      'FAST-CLI es de Jewel y tiene licencia propia: el uso personal es libre, y el uso comercial, la modificación o la redistribución necesitan su permiso escrito. FastAIX no copia ni redistribuye FAST-CLI: cada usuario descarga la versión oficial de los releases de Jewel en su propio GitHub Actions. Dar crédito en las extensiones es opcional, y Jewel sugiere "Built using: FAST".',
+      'FAST-CLI, Jewel का है और उसका अपना लाइसेंस है: निजी उपयोग मुफ़्त है, और व्यावसायिक उपयोग, बदलाव या पुनर्वितरण के लिए उनकी लिखित अनुमति चाहिए। FastAIX, FAST-CLI की कॉपी या पुनर्वितरण नहीं करता: हर उपयोगकर्ता अपने GitHub Actions में Jewel के releases से आधिकारिक संस्करण डाउनलोड करता है। एक्सटेंशन में श्रेय देना वैकल्पिक है, Jewel सुझाते हैं "Built using: FAST"।'],
+    rodape1: [
+      'Página feita pelo FastAIX Studio, de Francisco Iago Lira Passos. FAST-CLI é um projeto do Jewel (jewelshkjony).',
+      'Page made by FastAIX Studio, by Francisco Iago Lira Passos. FAST-CLI is a project by Jewel (jewelshkjony).',
+      'Página hecha por FastAIX Studio, de Francisco Iago Lira Passos. FAST-CLI es un proyecto de Jewel (jewelshkjony).',
+      'यह पेज FastAIX Studio (Francisco Iago Lira Passos) ने बनाया है। FAST-CLI, Jewel (jewelshkjony) का प्रोजेक्ट है।'],
+    copiar: ['Copiar', 'Copy', 'Copiar', 'कॉपी'],
+    copiado: ['Copiado', 'Copied', 'Copiado', 'कॉपी हुआ'],
+  };
+  const LANGS = ['pt', 'en', 'es', 'hi'];
+  let lang = 'pt';
+
+  function t(k) {
+    const v = T[k];
+    return v ? v[LANGS.indexOf(lang)] || v[1] : '';
+  }
+
+  function aplicar(l) {
+    lang = LANGS.includes(l) ? l : 'pt';
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll('.codigo button').forEach((b) => { b.lastChild.textContent = t('copiar'); });
+    document.getElementById('idioma').value = lang;
+    try { localStorage.setItem('FASTAIX_IDIOMA', lang); } catch (e) {}
+  }
+
+  // botoes de copiar
+  document.querySelectorAll('.codigo').forEach((box) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span class="ms" style="font-size:15px">content_copy</span><span></span>';
+    b.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(box.querySelector('pre').textContent);
+        b.lastChild.textContent = t('copiado');
+        setTimeout(() => { b.lastChild.textContent = t('copiar'); }, 1500);
+      } catch (e) { /* sem permissao */ }
+    };
+    box.appendChild(b);
+  });
+
+  // abas de sistema
+  document.querySelectorAll('[data-os]').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-os]').forEach((x) => x.classList.toggle('ativo', x === btn));
+      document.querySelectorAll('[data-os-painel]').forEach((p) => { p.hidden = p.dataset.osPainel !== btn.dataset.os; });
+    };
+  });
+
+  document.getElementById('idioma').onchange = (e) => aplicar(e.target.value);
+  let inicial = 'pt';
+  try { inicial = localStorage.getItem('FASTAIX_IDIOMA') || ''; } catch (e) {}
+  if (!LANGS.includes(inicial)) {
+    const nav = String(navigator.language || 'pt').slice(0, 2).toLowerCase();
+    inicial = LANGS.includes(nav) ? nav : 'en';
+  }
+  aplicar(inicial);
+
+  // versao mais nova, direto dos releases oficiais
+  fetch('https://api.github.com/repos/jewelshkjony/fast-cli/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && d.tag_name && /^v?[0-9][0-9A-Za-z._-]*$/.test(d.tag_name)) {
+        const el = document.getElementById('versao-viva');
+        el.textContent = d.tag_name;
+        if (d.published_at) el.title = new Date(d.published_at).toLocaleDateString();
+      }
+    })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>

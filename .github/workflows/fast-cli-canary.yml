@@ -1,0 +1,58 @@
+# Confere toda semana se a versao mais nova do FAST-CLI ainda compila uma extensao
+# do jeito que o workflow do FastAIX faz (mesmo JDK, mesma instalacao, sync build).
+name: FAST-CLI canary
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['js/fastaix-actions.js', '.github/workflows/fast-cli-canary.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find newest FAST-CLI
+        id: cfg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view -R jewelshkjony/fast-cli --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$TAG" ]; then
+            TAG=$(curl -fsS -o /dev/null -w '%{redirect_url}' https://github.com/jewelshkjony/fast-cli/releases/latest/download/fast.zip | sed 's#.*/releases/download/##; s#/fast.zip$##')
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "FAST-CLI $TAG"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Install FAST-CLI ${{ steps.cfg.outputs.tag }}
+        env:
+          TAG: ${{ steps.cfg.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/Fast" /tmp/fastdl
+          gh release download "$TAG" -R jewelshkjony/fast-cli -p fast.zip -D /tmp/fastdl
+          unzip -q /tmp/fastdl/fast.zip -d "$HOME/Fast"
+
+      - name: Build sample extension
+        run: |
+          set -euo pipefail
+          export FAST_HOME="$HOME/Fast"
+          cp -r tests/sample-project /tmp/Sample
+          cd /tmp/Sample
+          java -jar "$FAST_HOME/fast.jar" sync build -r 2>&1 | tee build.log
+          ls -la out
+          test -n "$(ls out/*.aix)"
