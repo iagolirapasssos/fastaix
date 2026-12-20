@@ -22,4 +22,9 @@ const scripts = [...index.matchAll(/<script(?![^>]*(?:src=|application\/ld\+json
 for (const code of scripts) new Function(code); // syntax check
 const page = fs.readFileSync(path.join(root, 'fast-cli.html'), 'utf8');
 assert.ok(page.includes('id="versao-viva"'));
+for (const f of ['fastaix-generator', 'fastaix-blocks-extra', 'fastaix-fastcli', 'fastaix-examples', 'fastaix-wiki']) {
+  assert.ok(index.includes(`<script src="js/${f}.js">`), 'index.html does not load ' + f);
+  assert.ok(fs.existsSync(path.join(root, 'js', f + '.js')), 'missing js/' + f + '.js');
+}
+assert.ok(!/FAST-CLI v8\.[01]\.0/.test(index), 'index.html still names an old FAST-CLI version');
 console.log('site checks ok');

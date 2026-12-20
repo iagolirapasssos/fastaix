@@ -1,5 +1,6 @@
-# Confere toda semana se a versao mais nova do FAST-CLI ainda compila uma extensao
-# do jeito que o workflow do FastAIX faz (mesmo JDK, mesma instalacao, sync build).
+# Every week (and on each change to the generator, blocks or examples) this checks
+# that the newest FAST-CLI still builds a sample extension the way the FastAIX
+# workflow does, and that every block example in the File menu compiles.
 name: FAST-CLI canary
 
 on:
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['js/fastaix-actions.js', '.github/workflows/fast-cli-canary.yml']
+    paths: ['js/**', 'index.html', 'tests/**', '.github/workflows/fast-cli-canary.yml']
 
 permissions:
   contents: read
@@ -16,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
 
@@ -56,3 +57,15 @@ jobs:
           java -jar "$FAST_HOME/fast.jar" sync build -r 2>&1 | tee build.log
           ls -la out
           test -n "$(ls out/*.aix)"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Page and UI tests
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+
+      - name: Build every block example
+        run: FAST_HOME="$HOME/Fast" node tests/build-examples.js

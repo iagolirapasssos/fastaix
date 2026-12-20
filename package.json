@@ -5,7 +5,14 @@
   "description": "Visual block IDE for App Inventor and Kodular extensions, built by Jewel's FAST-CLI in the user's own GitHub Actions. Hosted on GitHub Pages.",
   "scripts": {
     "start": "npx serve -l 5000 .",
-    "check": "node tests/check-site.js"
+    "check": "node tests/check-site.js",
+    "test": "node tests/check-site.js && node tests/ui.js",
+    "build-examples": "node tests/build-examples.js"
+  },
+  "devDependencies": {
+    "blockly": "13.4.0",
+    "jsdom": "^31.3.0",
+    "jszip": "3.10.1"
   },
   "author": "Francisco Iago Lira Passos",
   "license": "SEE LICENSE IN LICENSE.md"

@@ -20,10 +20,10 @@
   const API = 'https://api.github.com';
   const DEFAULT_REPO = 'fastaix-builds';
   const WORKFLOW_PATH = '.github/workflows/fastaix-build.yml';
-  const WORKFLOW_VERSION = '1.0.0';
+  const WORKFLOW_VERSION = '1.1.0';
   const BRANCH_PREFIX = 'fastaix/build/';
   const RESULT_PREFIX = 'fastaix/result/';
-  const ALLOWED_COMMANDS = ['build', 'sync', 'clean', 'jetify'];
+  const ALLOWED_COMMANDS = ['build', 'sync', 'clean', 'jetify', 'check'];
   const ALLOWED_JDKS = ['8', '11', '17', '21', '24', '25'];
   const TOKEN_KEY = 'FASTAIX_GH_TOKEN';
   const SETTINGS_KEY = 'FASTAIX_GH_SETTINGS';
@@ -120,14 +120,22 @@
     '          set -uo pipefail',
     '          export FAST_HOME="$HOME/Fast"',
     '          CMD=$(head -n1 ../.fastaix/command 2>/dev/null || echo build)',
-    "          if ! [[ \"$CMD\" =~ ^[A-Za-z0-9._=\\ -]*$ ]]; then echo \"Comando recusado: use so letras, numeros, espacos e - . _ =\" | tee ../build.log; exit 2; fi",
+    "          RE='^[A-Za-z0-9._=:/?&%+~@, -]*$'",
+    "          if ! [[ \"$CMD\" =~ $RE ]]; then echo \"Comando recusado: caracteres nao permitidos\" | tee ../build.log; exit 2; fi",
     '          read -ra ARGS <<< "$CMD"',
     '          [ ${#ARGS[@]} -eq 0 ] && ARGS=(build)',
-    '          case "${ARGS[0]}" in build|sync|clean|jetify) ;; *) echo "Comando nao suportado: ${ARGS[0]}" | tee ../build.log; exit 2 ;; esac',
+    '          case "${ARGS[0]}" in build|sync|clean|jetify|check) ;; *) echo "Comando nao suportado: ${ARGS[0]}" | tee ../build.log; exit 2 ;; esac',
     '          for a in "${ARGS[@]}"; do [ "$a" = "-dir" ] && { echo "O argumento -dir nao e permitido" | tee ../build.log; exit 2; }; done',
     '          if [ "${ARGS[0]}" = "build" ]; then ARGS=(sync "${ARGS[@]}"); fi',
+    '          if [ "${ARGS[0]}" = "check" ] && [ ${#ARGS[@]} -eq 1 ]; then',
+    '            echo "> fast sync build (to check the new extension)" | tee ../build.log',
+    '            java -jar "$FAST_HOME/fast.jar" sync build 2>&1 | tee -a ../build.log',
+    '            AIX=$(ls out/*.aix 2>/dev/null | head -n1 || true)',
+    '            if [ -z "$AIX" ]; then echo "No .aix to check" | tee -a ../build.log; exit 1; fi',
+    '            ARGS=(check "$PWD/$AIX")',
+    '          fi',
     '          java -jar "$FAST_HOME/fast.jar" -v 2>/dev/null | grep -i "version" | head -n1 > ../fast-version.txt || true',
-    '          echo "> fast ${ARGS[*]}" | tee ../build.log',
+    '          echo "> fast ${ARGS[*]}" | tee -a ../build.log',
     '          java -jar "$FAST_HOME/fast.jar" "${ARGS[@]}" 2>&1 | tee -a ../build.log',
     '          STATUS=${PIPESTATUS[0]}',
     '          if [ "$STATUS" -eq 0 ] && grep -q "BUILD FAILED" ../build.log; then STATUS=1; fi',
@@ -399,10 +407,11 @@
   function normalizeCommand(cmd) {
     let c = String(cmd || 'build').trim().replace(/^fast\s+/i, '').replace(/\s+/g, ' ');
     if (!c) c = 'build';
-    if (!/^[A-Za-z0-9._= -]*$/.test(c)) throw new Error('bad_command');
+    if (!/^[A-Za-z0-9._=:/?&%+~@, -]*$/.test(c)) throw new Error('bad_command');
     const parts = c.split(' ');
     if (!ALLOWED_COMMANDS.includes(parts[0])) throw new Error('unsupported_command:' + parts[0]);
     if (parts.includes('-dir')) throw new Error('bad_command');
+    if (parts[0] === 'check' && parts[1] && !/^https:\/\//.test(parts[1])) throw new Error('bad_command');
     return c;
   }
 

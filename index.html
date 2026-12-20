@@ -119,9 +119,14 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- Firebase Modular Compat SDK -->
   <script src="js/fastaix-actions.js"></script>
+  <script src="js/fastaix-generator.js"></script>
+  <script src="js/fastaix-blocks-extra.js"></script>
+  <script src="js/fastaix-fastcli.js"></script>
+  <script src="js/fastaix-examples.js"></script>
+<script src="js/fastaix-wiki.js"></script>
 
 <style>
-/* ===================== FastAIX Studio CSS (v7.0.0 Compatible) ===================== */
+/* ===================== FastAIX Studio CSS ===================== */
 
 /* Modern Slim Custom Scrollbars */
 * {
@@ -292,6 +297,27 @@ button:has(> .ms), a:has(> .ms) { display: inline-flex; align-items: center; jus
   margin: 4px 2px !important;
   width: 100% !important;
 }
+
+.menu-lista-exemplos {
+  max-height: 52vh;
+  overflow-y: auto;
+  margin: 2px 0 4px 10px;
+  padding-left: 8px;
+  border-left: 2px solid #334155;
+  display: flex;
+  flex-direction: column;
+}
+.menu-lista-exemplos[hidden] { display: none !important; }
+.menu-lista-exemplos .menu-ex-cat {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #94A3B8;
+  padding: 8px 10px 3px;
+}
+.menu-lista-exemplos button { padding: 6px 10px !important; font-size: 12.5px !important; }
+.menu-lista-exemplos button .ms { font-size: 17px !important; }
 
 /* Responsive adjustments for top bar to fit comfortably on 1366x768 and smaller screens */
 @media (max-width: 1440px) {
@@ -2124,6 +2150,8 @@ body[data-auth-state="logged-out"] #layout-principal {
       </button>
       <div class="menu-suspenso" id="menu-arquivo" role="menu" hidden>
         <button type="button" id="menu-item-novo"><span class="ms">note_add</span><span data-i18n="menuNew">New Project (fast create)</span></button>
+        <button type="button" id="menu-item-exemplos" aria-expanded="false"><span class="ms">rocket_launch</span><span data-i18n="menuExamples">Examples</span><span class="ms menu-seta-exemplos" style="margin-left:auto">expand_more</span></button>
+        <div id="menu-lista-exemplos" class="menu-lista-exemplos" hidden></div>
         <button type="button" id="menu-item-salvar"><span class="ms">save</span><span data-i18n="menuSave">Save to Browser</span></button>
         <button type="button" id="menu-item-salvar-nuvem" style="color:#38BDF8;font-weight:700"><span class="ms">bookmark_add</span><span data-i18n="menuSaveCloud">Save to My Projects</span></button>
         <button type="button" id="menu-item-carregar-nuvem"><span class="ms">folder_special</span><span data-i18n="menuLoadCloud">Open My Projects</span></button>
@@ -2507,7 +2535,7 @@ body[data-auth-state="logged-out"] #layout-principal {
                 <h3 style="margin:0 0 4px;font-size:18px;font-weight:900;color:var(--roxo-escuro)" data-i18n="fastYmlTitle">FAST-CLI Configuration (`fast.yml`) — Always Latest Version</h3>
                 <p class="sutil" style="margin:0" data-i18n="fastYmlDesc">Official configuration template for Jewel's latest FAST-CLI compiler.</p>
               </div>
-              <span style="font-size:11px;font-weight:800;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;padding:4px 10px;border-radius:12px;font-family:'JetBrains Mono',monospace">FAST-CLI v8.1.0</span>
+              <span style="font-size:11px;font-weight:800;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;padding:4px 10px;border-radius:12px;font-family:'JetBrains Mono',monospace">FAST-CLI v<span class="fast-cli-versao">8.5.0</span></span>
             </div>
             
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px">
@@ -2520,17 +2548,20 @@ body[data-auth-state="logged-out"] #layout-principal {
               <label style="font-size:12px;font-weight:800">compile_sdk:
                 <input id="yml-compile-sdk" type="number" value="" placeholder="Auto (FAST Default)" style="width:100%;margin-top:3px;padding:7px;border:1px solid var(--borda);border-radius:8px">
               </label>
+              <label style="font-size:12px;font-weight:800">target_platform:
+                <select id="yml-target" style="width:100%;margin-top:3px;padding:7px;border:1px solid var(--borda);border-radius:8px"><option value="appinventor">appinventor</option><option value="kodular">kodular</option><option value="niotron">niotron</option><option value="androidbuilder">androidbuilder</option></select>
+              </label>
             </div>
 
-            <!-- COMPILER SWITCHES (OFFICIAL FAST 8.1.0 SPECIFICATION) -->
+            <!-- COMPILER SWITCHES (FAST-CLI fast.yml) -->
             <div style="margin-top:16px;border-top:1px solid var(--borda);padding-top:14px">
-              <b style="font-size:13px;color:var(--roxo-escuro)" data-i18n="fastParamsTitle">FAST-CLI v8.1.0 Optimization Parameters &amp; Flags</b>
+              <b style="font-size:13px;color:var(--roxo-escuro)" data-i18n="fastParamsTitle">FAST-CLI optimization switches</b>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px;font-size:12.5px">
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-r8" checked> <span data-i18n="ymlOptR8">R8: true (Optimizer &amp; Shrinker)</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-proguard" checked> <span data-i18n="ymlOptProguard">proguard: true (Obfuscation)</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-desugar-dex" checked> <span data-i18n="ymlOptDesugar">desugar_dex: true (D8 Desugar Tool)</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-gen-docs" checked> <span data-i18n="ymlOptGenDocs">gen_docs: true (Markdown Docs)</span></label>
-                <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-auto-version" checked> <span data-i18n="ymlOptAutoVersion">auto_version: true (Auto Increment)</span></label>
+                <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-r8-full"> <span data-i18n="ymlOptAutoVersion">R8_fullMode: false (aggressive R8)</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-deannonate" checked> <span data-i18n="ymlOptDeannonate">deannonate: true (Strip Annotations)</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-omit-provided"> <span data-i18n="ymlOptOmitProvided">omit_provided_classes: false</span></label>
                 <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yml-shadow-blocks"> <span data-i18n="ymlOptShadow">shadow_blocks: false (Premium)</span></label>
@@ -2548,12 +2579,7 @@ body[data-auth-state="logged-out"] #layout-principal {
 
       <!-- TAB 6: WIKI & CUSTOM SERVER GUIDE -->
       <div class="aba" id="aba-wiki" role="tabpanel" style="overflow-y:auto;padding:20px;background:#F8FAFC">
-        <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
-          <div style="background:linear-gradient(135deg,#1E1B4B,#312E81);color:#fff;border-radius:16px;padding:20px">
-            <h2 style="margin:0 0 6px;font-size:20px;font-weight:900">Official FAST-CLI v8.1.0 Guide, Dependencies &amp; Server</h2>
-            <p style="margin:0;color:#CBD5E1;font-size:13px;line-height:1.5">Learn how to configure fast.yml v8.1.0, manage JAR/AAR/AAB dependencies (deps/), compile images/assets, and host your own compilation server.</p>
-          </div>
-        </div>
+        <p class="sutil" style="text-align:center">Loading docs...</p>
       </div>
     </section>
 
@@ -2600,7 +2626,7 @@ body[data-auth-state="logged-out"] #layout-principal {
   __           _   
  / _| __ _ ___| |_ 
 | |_ / _` / __| __|
-|  _| (_| \__ \ |_  v8.1.0
+|  _| (_| \__ \ |_  v8.5.0
 |_|  \__,_|___/\__| FAST-CLI
             </div>
             <div class="term-linha"><span class="term-hora">[READY]</span><span class="term-tag info">INFO</span><span data-i18n="termReadyMsg">Click "Compile AIX" to build your extension with the FAST-CLI server.</span></div>
@@ -2610,132 +2636,8 @@ body[data-auth-state="logged-out"] #layout-principal {
         <!-- SUBTAB 2: FAST-CLI COMMANDS & COMPILATION FLAGS -->
         <div id="visao-palco-flags" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:12px" hidden>
           
-          <!-- COMMAND SELECTOR -->
-          <div style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
-            <b style="font-size:12.5px;color:#67E8F9;display:flex;align-items:center;gap:6px">
-              <span class="ms">terminal</span>
-              <span data-i18n="fastCmdsAvailable">Available FAST Commands</span>
-            </b>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn pequeno primario btn-cmd-fast ativo" data-cmd="build">build</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="sync">sync</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="clean">clean</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="jetify">jetify</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="copy">copy</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="migrate">migrate</button>
-              <button type="button" class="btn pequeno btn-cmd-fast" data-cmd="upgrade">upgrade</button>
-            </div>
-          </div>
-
-          <!-- BUILD ARGUMENTS SECTION -->
-          <div id="box-args-build" style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
-            <b style="font-size:12px;color:#FDE047" data-i18n="fastBuildArgsTitle">Build Arguments (`fast build`):</b>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#CBD5E1">
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to execute the ProGuard task."><input type="checkbox" id="chk-build-r" class="fast-flag-build" data-flag="-r"> -r (ProGuard)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to execute the R8 shrinker task."><input type="checkbox" id="chk-build-s" class="fast-flag-build" data-flag="-s"> -s (R8 Shrinker)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to generate blocks as PNGs."><input type="checkbox" id="chk-build-b" class="fast-flag-build" data-flag="-b"> -b (Blocks PNG)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to run minimizer."><input type="checkbox" id="chk-build-mini" class="fast-flag-build" data-flag="-mini"> -mini (Minimizer)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to run coreLibraryDesugaring task."><input type="checkbox" id="chk-build-core-lib" class="fast-flag-build" data-flag="--core-lib"> --core-lib (Desugar)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to generate DEX Bytecode using legacy dexer."><input type="checkbox" id="chk-build-dx" class="fast-flag-build" data-flag="-x"> -x (Legacy DEX)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to optimize extension size through zip compressing."><input type="checkbox" id="chk-build-o" class="fast-flag-build" data-flag="-o"> -o (Optimize Size)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to keep (activity, service, receiver, provider) in manifest."><input type="checkbox" id="chk-build-m" class="fast-flag-build" data-flag="-m"> -m (Keep Manifest)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to keep kotlin module & metadata while merging."><input type="checkbox" id="chk-build-kt" class="fast-flag-build" data-flag="-kt"> -kt (Keep Kotlin)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to allow non class resources while merging."><input type="checkbox" id="chk-build-non-class" class="fast-flag-build" data-flag="--non-class"> --non-class</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to run the blocks generator with shadow blocks."><input type="checkbox" id="chk-build-shadow" class="fast-flag-build" data-flag="-shadow"> -shadow</label>
-            </div>
-          </div>
-
-          <!-- GLOBAL ARGUMENTS -->
-          <div style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
-            <b style="font-size:12px;color:#86EFAC" data-i18n="fastGlobalArgsTitle">Global Arguments:</b>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#CBD5E1">
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to enable verbose logging."><input type="checkbox" id="chk-global-d" class="fast-flag-global" data-flag="-d"> -d (Verbose)</label>
-              <div style="display:flex;align-items:center;gap:4px" title="Pass to override project minimum Android SDK API.">
-                <span>-minSdk:</span>
-                <input type="number" id="input-global-minsdk" value="14" style="width:46px;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              </div>
-              <div style="display:flex;align-items:center;gap:4px" title="Pass to specify the target platform.">
-                <span>-target:</span>
-                <select id="select-global-target" style="padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-                  <option value="">Default (Auto)</option>
-                  <option value="ai2">AI2</option>
-                  <option value="kodular">Kodular</option>
-                  <option value="niotron">Niotron</option>
-                  <option value="androidbuilder">AndroidBuilder</option>
-                </select>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <label style="display:flex;align-items:center;gap:3px"><input type="radio" name="fast-resolver" value="" checked> Default</label>
-                <label style="display:flex;align-items:center;gap:3px" title="Pass to use Gradle as resolver."><input type="radio" name="fast-resolver" value="-gradle"> -gradle</label>
-                <label style="display:flex;align-items:center;gap:3px" title="Pass to use Maven as resolver."><input type="radio" name="fast-resolver" value="-maven"> -maven</label>
-              </div>
-            </div>
-          </div>
-
-          
-          <!-- CREATE ARGUMENTS (fast create) -->
-          <div id="box-args-create" style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px" hidden>
-            <b style="font-size:12px;color:#38BDF8" data-i18n="fastCreateArgsTitle">Create Arguments (`fast create`):</b>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#CBD5E1">
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to make the packageName case sensitive."><input type="checkbox" id="chk-create-case" class="fast-flag-create" data-flag="-case"> -case (Case-Sensitive)</label>
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to write all the available attributes in fast.yml."><input type="checkbox" id="chk-create-all" class="fast-flag-create" data-flag="-all"> -all (All fast.yml attributes)</label>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#CBD5E1;margin-top:4px">
-              <div style="display:flex;align-items:center;gap:4px">
-                <span>-a (Author):</span>
-                <input type="text" id="input-create-author" placeholder="Passos" style="width:70px;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              </div>
-              <div style="display:flex;align-items:center;gap:4px">
-                <span>-p (Package):</span>
-                <input type="text" id="input-create-package" placeholder="com.example.pkg" style="width:110px;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              </div>
-              <div style="display:flex;align-items:center;gap:4px">
-                <span>-l:</span>
-                <select id="select-create-lang" style="padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-                  <option value="java">Java</option>
-                  <option value="kotlin">Kotlin</option>
-                  <option value="xtend">Xtend</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- UPGRADE ARGUMENTS (fast upgrade) -->
-          <div id="box-args-upgrade" style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px" hidden>
-            <b style="font-size:12px;color:#A78BFA" data-i18n="fastUpgradeArgsTitle">Upgrade Arguments (`fast upgrade`):</b>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:#CBD5E1">
-              <label style="display:flex;align-items:center;gap:4px" title="Pass to force clean download even if no update is available."><input type="checkbox" id="chk-upgrade-f" class="fast-flag-upgrade" data-flag="-f"> -f (Force Clean)</label>
-              <div style="display:flex;align-items:center;gap:4px" title="Pass to download any specific version using version name.">
-                <span>-to:</span>
-                <input type="text" id="input-upgrade-to" placeholder="Version (e.g. 8.1.0)" style="width:100px;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              </div>
-              <div style="display:flex;align-items:center;gap:4px" title="Pass to download any specific type.">
-                <span>-type:</span>
-                <input type="text" id="input-upgrade-type" placeholder="Type" style="width:65px;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              </div>
-            </div>
-          </div>
-
-          <!-- MIGRATE ARGUMENTS (fast migrate) -->
-          <div id="box-args-migrate" style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px" hidden>
-            <b style="font-size:12px;color:#F472B6" data-i18n="fastMigrateArgsTitle">Migrate Arguments (`fast migrate`):</b>
-            <div style="font-size:11px;color:#94A3B8;line-height:1.4" data-i18n="fastMigrateDesc">Rush &amp; legacy FAST projects: automatic migration without extra arguments. For classic AI2 / Template projects:</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#CBD5E1;margin-top:4px">
-              <input type="text" id="input-migrate-buildxml" data-i18n="phMigrateBuildXml" placeholder="Path to build.xml" style="flex:1;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">
-              <input type="text" id="input-migrate-aix" data-i18n="phMigrateAix" placeholder="Path to extension.aix" style="flex:1;padding:2px 4px;border:1px solid #475569;border-radius:4px;background:#0F172A;color:#fff;font-size:11px">Path to extension.aix</div>
-          </div>
-
-          <!-- SYNC ARGUMENTS (OPTIONAL) -->
-          <div id="box-args-sync" style="background:#182030;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px" hidden>
-            <b style="font-size:12px;color:#38BDF8" data-i18n="fastSyncArgsTitle">Sync Arguments (`fast sync`):</b>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#CBD5E1">
-              <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-sync-f" class="fast-flag-sync" data-flag="-f"> -f (Clear AARs)</label>
-              <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-sync-mani" class="fast-flag-sync" data-flag="-mani" checked> -mani (Merge)</label>
-              <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-sync-self" class="fast-flag-sync" data-flag="-self"> -self (External)</label>
-              <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-sync-del-remote" class="fast-flag-sync" data-flag="--del-remote"> --del-remote</label>
-              <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-sync-del-local" class="fast-flag-sync" data-flag="--del-local"> --del-local</label>
-            </div>
-          </div>
+          <!-- Commands and arguments are built from FAST_CLI_SPEC (js/fastaix-fastcli.js) -->
+          <div id="painel-fast-cli" style="display:flex;flex-direction:column;gap:12px"></div>
 
           <!-- EDITABLE FAST COMMAND & EXECUTION BUTTON -->
           <div style="background:#0F172A;border:1px solid #38BDF8;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
@@ -2851,7 +2753,7 @@ body[data-auth-state="logged-out"] #layout-principal {
 
 <script>
 // =============================================================================
-// FastAIX Studio - Complete Visual Extension Builder for FAST-CLI (v7.0.0)
+// FastAIX Studio - Complete Visual Extension Builder for FAST-CLI
 // =============================================================================
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -2880,7 +2782,7 @@ const I18N = {
     activeAssetsListTitle: "Asset Files (Images, Audio, Configs):",
     activeAssetsListDesc: "Packaged into the .aix archive and declared under assets: in fast.yml.",
     btnAddAssetFile: "+ Add Asset File",
-    fastParamsTitle: "FAST-CLI v8.1.0 Optimization Parameters & Flags",
+    fastParamsTitle: "FAST-CLI optimization switches",
     tipBrand: "FastAIX Studio — Official FAST-CLI Compiler (Always Latest Version)",
     tipMenuFile: "File Menu (New, Save, Export .aix / .zip, Load)",
     tipExamples: "Ready-to-Use Extension Examples",
@@ -2896,6 +2798,7 @@ const I18N = {
     tipAdminPanel: "Security, WAF, Real GeoIP & Price Admin Panel",
     tipLogout: "Sign Out / Logout",
     menuNew: "New Project (fast create)",
+    menuExamples: "Examples",
     menuSave: "Save to Browser",
     menuSaveCloud: "Save to My Projects",
     btnCloudSave: "Save",
@@ -3004,7 +2907,7 @@ const I18N = {
     activeAssetsListTitle: "Arquivos de Assets (Imagens, Sons, Arquivos de Configuração):",
     activeAssetsListDesc: "Incluídos no pacote .aix e declarados automaticamente na seção assets: do fast.yml.",
     btnAddAssetFile: "+ Adicionar Asset (Imagem/Arquivo)",
-    fastParamsTitle: "Parâmetros de Otimização e Flags do FAST-CLI v8.1.0",
+    fastParamsTitle: "Chaves de otimização do FAST-CLI",
     tipBrand: "FastAIX Studio — Compilador FAST-CLI Oficial (Sempre na Última Versão)",
     tipMenuFile: "Menu Arquivo (Novo, Salvar, Exportar .aix / .zip, Abrir)",
     tipExamples: "Exemplos Prontos de Extensões",
@@ -3020,6 +2923,7 @@ const I18N = {
     tipAdminPanel: "Painel Admin: Segurança WAF, GeoIP Real e Preço",
     tipLogout: "Sair da Conta / Logout",
     menuNew: "Novo Projeto (fast create)",
+    menuExamples: "Exemplos",
     menuSave: "Salvar no Navegador",
     menuSaveCloud: "Salvar em Meus projetos",
     btnCloudSave: "Salvar",
@@ -3129,7 +3033,7 @@ const I18N = {
     activeAssetsListTitle: "Archivos de Assets (Imágenes, Audio, Configuración):",
     activeAssetsListDesc: "Empaquetados en el .aix y declarados en assets: en fast.yml.",
     btnAddAssetFile: "+ Agregar Asset",
-    fastParamsTitle: "Parámetros y Flags de Optimización de FAST-CLI v8.1.0",
+    fastParamsTitle: "Opciones de optimización de FAST-CLI",
     tipBrand: "FastAIX Studio — Compilador FAST-CLI Oficial (Siempre en la Última Versión)",
     tipMenuFile: "Menú Archivo (Nuevo, Guardar, Exportar .aix / .zip, Abrir)",
     tipExamples: "Ejemplos Listos de Extensiones",
@@ -3145,6 +3049,7 @@ const I18N = {
     tipAdminPanel: "Panel Admin: Seguridad WAF, GeoIP Real y Precio",
     tipLogout: "Cerrar Sesión / Salir",
     menuNew: "Nuevo Proyecto (fast create)",
+    menuExamples: "Ejemplos",
     menuSave: "Guardar en Navegador",
     menuSaveCloud: "Guardar en Mis proyectos",
     btnCloudSave: "Guardar",
@@ -3254,7 +3159,7 @@ const I18N = {
     activeAssetsListTitle: "एसेट फ़ाइलें (चित्र, ध्वनियाँ, कॉन्फ़िग):",
     activeAssetsListDesc: ".aix में पैक किया जाता है और fast.yml में assets: के तहत घोषित किया जाता है।",
     btnAddAssetFile: "+ एसेट फ़ाइल जोड़ें",
-    fastParamsTitle: "FAST-CLI v8.1.0 अनुकूलन पैरामीटर और फ़्लैग",
+    fastParamsTitle: "FAST-CLI अनुकूलन विकल्प",
     tipBrand: "FastAIX Studio — आधिकारिक FAST-CLI कंपाइलर (हमेशा नवीनतम संस्करण)",
     tipMenuFile: "फ़ाइल मेनू (नया, सहेजें, एक्सपोर्ट .aix / .zip, खोलें)",
     tipExamples: "तैयार एक्सटेंशन उदाहरण",
@@ -3270,6 +3175,7 @@ const I18N = {
     tipAdminPanel: "एडमिन पैनल: सुरक्षा WAF, रियल GeoIP और मूल्य",
     tipLogout: "लॉग आउट करें",
     menuNew: "नया प्रोजेक्ट (fast create)",
+    menuExamples: "उदाहरण",
     menuSave: "ब्राउज़र में सहेजें",
     menuSaveCloud: "मेरे प्रोजेक्ट में सहेजें",
     btnCloudSave: "सहेजें",
@@ -3417,7 +3323,7 @@ const EXTRA_I18N = {
     ymlOptProguard: "proguard: true (Obfuscation)",
     ymlOptDesugar: "desugar_dex: true (D8 Desugar Tool)",
     ymlOptGenDocs: "gen_docs: true (Markdown Docs)",
-    ymlOptAutoVersion: "auto_version: true (Auto Increment)",
+    ymlOptAutoVersion: "R8_fullMode: false (aggressive R8)",
     ymlOptDeannonate: "deannonate: true (Strip Annotations)",
     ymlOptOmitProvided: "omit_provided_classes: false",
     ymlOptShadow: "shadow_blocks: false (Premium)",
@@ -3540,7 +3446,7 @@ const EXTRA_I18N = {
     ymlOptProguard: "proguard: true (Ofuscação)",
     ymlOptDesugar: "desugar_dex: true (Ferramenta D8)",
     ymlOptGenDocs: "gen_docs: true (Documentação Markdown)",
-    ymlOptAutoVersion: "auto_version: true (Incremento automático)",
+    ymlOptAutoVersion: "R8_fullMode: false (R8 agressivo)",
     ymlOptDeannonate: "deannonate: true (Limpeza de anotações)",
     ymlOptOmitProvided: "omit_provided_classes: false",
     ymlOptShadow: "shadow_blocks: false (Premium)",
@@ -3663,7 +3569,7 @@ const EXTRA_I18N = {
     ymlOptProguard: "proguard: true (Ofuscación)",
     ymlOptDesugar: "desugar_dex: true (Herramienta D8)",
     ymlOptGenDocs: "gen_docs: true (Documentación Markdown)",
-    ymlOptAutoVersion: "auto_version: true (Incremento automático)",
+    ymlOptAutoVersion: "R8_fullMode: false (R8 agresivo)",
     ymlOptDeannonate: "deannonate: true (Limpiar anotaciones)",
     ymlOptOmitProvided: "omit_provided_classes: false",
     ymlOptShadow: "shadow_blocks: false (Premium)",
@@ -3786,7 +3692,7 @@ const EXTRA_I18N = {
     ymlOptProguard: "proguard: true (ओबफस्केशन)",
     ymlOptDesugar: "desugar_dex: true (D8 टूल)",
     ymlOptGenDocs: "gen_docs: true (मार्कडाउन डॉक्स)",
-    ymlOptAutoVersion: "auto_version: true (ऑटो वेतन वृद्धि)",
+    ymlOptAutoVersion: "R8_fullMode: false (आक्रामक R8)",
     ymlOptDeannonate: "deannonate: true (एनोटेशन साफ़ करें)",
     ymlOptOmitProvided: "omit_provided_classes: false",
     ymlOptShadow: "shadow_blocks: false (प्रीमियम)",
@@ -3871,10 +3777,11 @@ function tStr(pt, en, es, hi) {
   return en;
 }
 
-function aplicarIdioma(lang) {
+// English is the default. The language is remembered only when the user picks one.
+function aplicarIdioma(lang, escolhido = false) {
   if (!I18N[lang]) lang = 'en';
   idiomaAtual = lang;
-  try { localStorage.setItem('FASTAIX_IDIOMA', lang); } catch (e) {}
+  if (escolhido) { try { localStorage.setItem('FASTAIX_LANG', lang); } catch (e) {} }
   setTimeout(() => { try { if (typeof renderCardGitHub === 'function') { renderCardGitHub(); atualizarBotaoGitHubTopo(); } } catch (e) {} }, 0);
   document.documentElement.lang = lang;
   const d = I18N[lang];
@@ -3906,6 +3813,8 @@ function aplicarIdioma(lang) {
   if (typeof renderizarTutoriaisWiki === 'function') {
     renderizarTutoriaisWiki(lang);
   }
+  if (typeof montarMenuExemplos === 'function') montarMenuExemplos();
+  if (typeof renderizarPainelFastCli === 'function') renderizarPainelFastCli();
   if (typeof renderizarListasDesigner === 'function' && typeof window !== 'undefined' && window.projetoAtivo) {
     renderizarListasDesigner();
   }
@@ -3925,65 +3834,48 @@ function aplicarIdioma(lang) {
 }
 
 // =============================================================================
-// 2. PROJECT TEMPLATES & FAST v7.0.0
+// 2. PROJECT TEMPLATES & FAST-CLI
 // =============================================================================
 function gerarFastYml(autor, minSdk = 14) {
+  // Mirrors the fast.yml that `fast create -all` writes in FAST-CLI 8.5.0.
   const p = (typeof window !== 'undefined' && window.projetoAtivo) || (typeof globalThis !== 'undefined' && globalThis.projetoAtivo) || {};
-  const autorNome = autor || p.autor || 'Passos';
-  const minSdkVal = minSdk || p.minSdk || 14;
-  const compileSdkVal = p.compileSdk || 34;
+  const autorNome = String(autor || p.autor || 'FAST').replace(/[\r\n]/g, ' ');
+  const minSdkVal = Math.max(14, parseInt(minSdk || p.minSdk || 14, 10) || 14);
+  const plataforma = (p.targetPlatform || 'appinventor').toLowerCase();
+  const versao = (typeof FAST_CLI_VERSAO !== 'undefined' && FAST_CLI_VERSAO.atual) ? FAST_CLI_VERSAO.atual : '8.5.0';
 
-  // Dependencies list: only uncomment `dependencies:` when user has added real dependencies (uploaded binary or Maven/URL)
   const validDeps = (p.deps || []).filter(d => {
     const n = (d && (d.nome || d)) || '';
     if (!n) return false;
     if ((n === 'core-4.6.2.aar' || n === 'commonmark-0.17.0.jar') && !d.base64 && !d.dados && !d.url) return false;
     return Boolean(d.base64 || d.dados || d.url || n.includes(':'));
   });
-  let depsSection = '';
-  if (validDeps.length > 0) {
-    depsSection = `# Runtime dependencies [Remote and Local]
-dependencies:
-` + validDeps.map(d => ` - ${d.url || d.nome || d}`).join('\n');
-  } else {
-    depsSection = `# Runtime dependencies [Remote and Local]
-# dependencies:
-# - groupId:artifactId:version (premium)
-# - aar-library.aar
-# - jar-library.jar`;
-  }
+  const depsSection = validDeps.length > 0
+    ? '# Runtime dependencies [Remote and Local]\ndependencies:\n' + validDeps.map(d => `- ${d.url || d.nome || d}`).join('\n')
+    : '# Runtime dependencies [Remote and Local]\n# dependencies:\n# - groupId:artifactId:version (premium)\n# - aar-library.aar\n# - jar-library.jar';
 
-  // Assets list: only uncomment `assets:` when extra runtime assets exist (icon.png is handled by @Component iconName)
   const iconePadraoNome = p.icone || 'icon.png';
   const extraAssets = (p.assets || []).filter(a => {
     const n = (a && (a.nome || a)) || '';
     return n && n !== iconePadraoNome && n !== 'icon.png';
   });
-  let assetsSection = '';
-  if (extraAssets.length > 0) {
-    assetsSection = `assets:
-` + extraAssets.map(a => ` - ${a.nome || a}`).join('\n');
-  } else {
-    assetsSection = `# assets:
-# - my-awesome-asset.anything`;
-  }
+  const assetsSection = extraAssets.length > 0
+    ? '# Extension assets. [Should be present in assets directory]\nassets:\n' + extraAssets.map(a => `- ${a.nome || a}`).join('\n')
+    : '# Extension assets. [Should be present in assets directory]\n# assets:\n# - my-awesome-asset.anything';
 
-  const r8Val = p.r8 !== undefined ? p.r8 : true;
-  const proguardVal = p.proguardEnabled !== undefined ? p.proguardEnabled : true;
-  const desugarVal = p.desugarDex !== undefined ? p.desugarDex : true;
-  const genDocsVal = p.genDocs !== undefined ? p.genDocs : true;
-  const shadowVal = p.shadowBlocks !== undefined ? p.shadowBlocks : false;
-  const autoVerVal = p.autoVersion !== undefined ? p.autoVersion : true;
-  const deannVal = p.deannonate !== undefined ? p.deannonate : true;
-  const omitVal = p.omitProvidedClasses !== undefined ? p.omitProvidedClasses : false;
+  const sim = (v, padrao) => (v !== undefined ? Boolean(v) : padrao);
+  const compileSdk = p.compileSdk ? `compile_sdk: ${parseInt(p.compileSdk, 10) || 36}` : '# compile_sdk: 36';
 
-  const customCompileSdk = (p.compileSdk && Number(p.compileSdk) !== 34) ? `\n# Define the compile Android SDK API level.\ncompile_sdk: ${p.compileSdk}\n` : '';
-  return `# Project version 8.1.0 04.11.26.15.24+5 nov. 26
+  return `# Project version ${versao} (written by FastAIX Studio)
 # The name of the extension developer.
 author: ${autorNome}
 
 # Define the minimum Android SDK API level your extension supports.
-min_sdk: ${minSdkVal}${customCompileSdk}
+min_sdk: ${minSdkVal}
+# Define the compile Android SDK API level.
+${compileSdk}
+# Specify the target builder (AppInventor | Kodular | Niotron | AndroidBuilder)
+target_platform: ${plataforma}
 
 # Select resolver tool between \`gradle/maven\` to fetch transitive dependencies.
 # resolver: gradle
@@ -4002,6 +3894,10 @@ ${depsSection}
 # - aar-library.aar
 # - jar-library.jar
 
+# Common libraries to include as-is without optimization at compile time. (premium)
+# shared_deps:
+# - groupId:artifactId:version
+
 # Define dependencies to skip during resolve. [Remote and Classes] (premium)
 # excludes:
 # - groupId:artifactId:version
@@ -4010,27 +3906,37 @@ ${depsSection}
 # Define AAR libraries to attach with extension. [Remote and Local] (premium)
 # aars:
 # - groupId:artifactId:version
-# - aar-library.aar
 
-# Extension assets. [Should be present in assets directory]
 ${assetsSection}
 
+# Attach application assets. (premium) [Should be present in assets directory]
+# app_assets:
+# - my-awesome-asset.anything
+
+# Enable to obfuscate hardcoded string literals. (premium)
+# fastguard: false
+# If enabled, unused classes will be removed. (premium)
+# minimizer: false
 # If enabled, extension will be optimized using R8.
-R8: ${r8Val}
+R8: ${sim(p.r8, true)}
+# Full mode does not automatically keep classes or members that are only referenced via reflection.
+R8_fullMode: ${sim(p.r8FullMode, false)}
 # If enabled, extension will be optimized using ProGuard.
-proguard: ${proguardVal}
+proguard: ${sim(p.proguardEnabled, true)}
 # If enabled, the D8 tool will generate desugared jar (classes.dex)
-desugar_dex: ${desugarVal}
+desugar_dex: ${sim(p.desugarDex, true)}
+# Enable to run coreLibraryDesugaring task (beta). (premium)
+# desugar_core: false
+# Enable to use modern Java (9-25) syntax. (premium)
+# syntax: false
 # Enable to write docs in Markdown during build. Pass \`-b\` to generate blocks.
-gen_docs: ${genDocsVal}
+gen_docs: ${sim(p.genDocs, true)}
 # Enable to generate blocks with shadow blocks. (premium)
-shadow_blocks: ${shadowVal}
-# Enable to increment the version number of each component during build.
-auto_version: ${autoVerVal}
+shadow_blocks: ${sim(p.shadowBlocks, false)}
 # Enable to remove @annotations from the extension.
-deannonate: ${deannVal}
+deannonate: ${sim(p.deannonate, true)}
 # Enable to remove platform provided classes from extension.
-omit_provided_classes: ${omitVal}
+omit_provided_classes: ${sim(p.omitProvidedClasses, false)}
 
 # Note: Features tagged as \`premium\` require a premium subscription.
 # To unlock these features and support the development of FAST-CLI,
@@ -4041,9 +3947,10 @@ omit_provided_classes: ${omitVal}
 
 function gerarAndroidManifest(pacote, permissoes = null) {
   const pkg = (pacote && String(pacote).trim()) || (typeof projetoAtivo !== 'undefined' && projetoAtivo && projetoAtivo.pacote) || 'com.iagolirapassos.teste';
-  const perms = Array.isArray(permissoes)
-    ? permissoes
-    : ((typeof projetoAtivo !== 'undefined' && projetoAtivo && Array.isArray(projetoAtivo.permissoes)) ? projetoAtivo.permissoes : []);
+  const P = (typeof projetoAtivo !== 'undefined' && projetoAtivo) ? projetoAtivo : {};
+  const base = Array.isArray(permissoes) ? permissoes : (Array.isArray(P.permissoes) ? P.permissoes : []);
+  // Permissions that the blocks need (set by the Java generator) are added automatically.
+  const perms = Array.from(new Set([...base, ...(Array.isArray(P.permissoesAuto) ? P.permissoesAuto : [])]));
   const permTags = perms.length > 0
     ? perms.map(p => `  <uses-permission android:name="${p}"/>`).join('\n') + '\n'
     : '  <!-- <uses-permission android:name="android.permission.INTERNET"/> -->\n';
@@ -4852,258 +4759,7 @@ function abrirModalSugerirBlocos() {
   });
 }
 
-const TUTORIAIS_WIKI = {
-  pt: {
-    heroTitulo: "Guia Oficial do FAST-CLI v8.1.0, Dependências e Servidor",
-    heroDesc: "Aprenda a configurar o fast.yml v8.1.0, gerenciar dependências JAR/AAR/AAB (deps/), compilar imagens/assets e hospedar seu próprio servidor de compilação.",
-    depsTitulo: "Gerenciamento de Dependências (JAR, AAR, AAB) no fast.yml e deps/",
-    depsDesc: "No FAST-CLI v8.1.0, qualquer biblioteca externa (.jar, .aar, .aab ou coordenada Maven) declarada no fast.yml é automaticamente vinculada e compilada pelo R8:",
-    depsItem1: "Use o Component Designer ou clique em '+ Dep' na Árvore em Cascata para importar bibliotecas AAR, JAR ou AAB do seu computador.",
-    depsItem2: "Adicione coordenadas Maven ou URLs diretas clicando em '+ Adicionar URL / Maven' no Designer.",
-    depsItem3: "Todas as dependências são listadas na seção dependencies: do fast.yml e embutidas no pacote .aix pelo motor de compilação.",
-    assetsTitulo: "Gerenciamento de Assets (Imagens, Sons, Arquivos) e Ícone da Extensão",
-    assetsDesc: "Imagens e arquivos adicionais são armazenados na pasta assets/ e declarados na seção assets: do fast.yml para serem empacotados dentro do .aix:",
-    assetsItem1: "No Component Designer, você pode importar qualquer imagem PNG, JPG ou SVG e renomeá-la conforme desejado.",
-    assetsItem2: "A imagem do ícone é salva na pasta assets/ e vinculada no fast.yml e no atributo @Component(iconName = '...').",
-    assetsItem3: "Assets extras (como modelos de IA, fontes ou arquivos JSON) são adicionados ao fast.yml e ficam acessíveis pelo Form.$context().getAssets().",
-    vpsTitulo: "Como Criar e Hospedar seu Próprio Servidor de Compilação Remoto (VPS / Cloud / Linux)",
-    vpsDesc: "Você pode apontar o FastAIX Studio para qualquer servidor (local ou na nuvem). Siga o passo a passo abaixo para instalar e rodar seu próprio servidor de compilação:",
-    passo1: "Instalar JDK 17 e Node.js no Servidor (Ubuntu/Debian):",
-    passo2: "Instalar o compilador FAST-CLI oficial:",
-    passo2Sub: "Verifique com fast --version após a instalação.",
-    passo3: "Copiar a pasta fast-builder-server/ para o servidor:",
-    passo3Sub: "Instale as dependências com npm install.",
-    passo4: "Executar continuamente em segundo plano (com PM2):",
-    passo5: "No FastAIX Studio:",
-    passo5Sub: "Na aba Server, insira a URL do seu servidor (ex.: https://meu-servidor.com ou http://IP_DA_VPS:3000) e clique em Testar Conexão!",
-    annotTitulo: "Anotações Oficiais do FAST-CLI v8.1.0 (Código Limpo)",
-    annotDesc: "Extensões criadas com FAST-CLI utilizam código moderno e limpo, sem as anotações obsoletas do App Inventor tradicional:",
-    naoUsaTitulo: "NÃO USA (Obsoleto no FAST):",
-    usaTitulo: "USA NO FAST-CLI (Moderno):" 
-  },
-  en: {
-    heroTitulo: "Official FAST-CLI v8.1.0 Guide, Dependencies & Server",
-    heroDesc: "Learn how to configure fast.yml v8.1.0, manage JAR/AAR/AAB dependencies (deps/), compile images/assets, and host your own compilation server.",
-    depsTitulo: "Dependency Management (JAR, AAR, AAB) in fast.yml & deps/",
-    depsDesc: "In FAST-CLI v8.1.0, any external library (.jar, .aar, .aab or Maven coordinate) declared in fast.yml is automatically resolved and compiled by R8:",
-    depsItem1: "Use Component Designer or click '+ Dep' in the Cascading Tree to upload AAR, JAR or AAB libraries from your PC.",
-    depsItem2: "Add Maven coordinates or direct URLs by clicking '+ Add URL / Maven' in the Designer.",
-    depsItem3: "All dependencies are listed under dependencies: in fast.yml and packaged into the .aix extension archive.",
-    assetsTitulo: "Asset Management (Images, Sounds, Files) & Extension Icon",
-    assetsDesc: "Images and additional files are stored in the assets/ directory and declared under assets: in fast.yml for packaging inside the .aix:",
-    assetsItem1: "In Component Designer, you can upload any PNG, JPG or SVG image and rename its target filename.",
-    assetsItem2: "The icon image is placed in assets/ and synced across fast.yml and the @Component(iconName = '...') attribute.",
-    assetsItem3: "Additional assets (such as AI models, fonts or JSON configs) are added to fast.yml and accessible via Form.$context().getAssets().",
-    vpsTitulo: "How to Create & Host Your Own Remote Compilation Server (VPS / Cloud / Linux)",
-    vpsDesc: "You can point FastAIX Studio to any compilation server (local machine or cloud). Follow the step-by-step instructions below:",
-    passo1: "Install OpenJDK 17 and Node.js on Server (Ubuntu/Debian):",
-    passo2: "Install official FAST-CLI compiler:",
-    passo2Sub: "Verify with fast --version after installation.",
-    passo3: "Copy fast-builder-server/ folder to the server:",
-    passo3Sub: "Install dependencies with npm install.",
-    passo4: "Run continuously in background (using PM2):",
-    passo5: "In FastAIX Studio:",
-    passo5Sub: "In the Server tab, enter your server URL (e.g. https://my-server.com or http://VPS_IP:3000) and click Test Connection!",
-    annotTitulo: "Official FAST-CLI v8.1.0 Annotations (Clean Syntax)",
-    annotDesc: "Extensions built with FAST-CLI use clean and modern Java syntax without obsolete App Inventor annotations:",
-    naoUsaTitulo: "DO NOT USE (Obsolete in FAST):",
-    usaTitulo: "USE IN FAST-CLI (Modern):" 
-  },
-  es: {
-    heroTitulo: "Guía Oficial de FAST-CLI v8.1.0, Dependencias y Servidor",
-    heroDesc: "Aprenda a configurar fast.yml v8.1.0, gestionar dependencias JAR/AAR/AAB (deps/), compilar imágenes/assets y alojar su propio servidor.",
-    depsTitulo: "Gestión de Dependencias (JAR, AAR, AAB) en fast.yml y deps/",
-    depsDesc: "En FAST-CLI v8.1.0, cualquier biblioteca (.jar, .aar, .aab o coordenada Maven) declarada en fast.yml es vinculada y compilada por R8:",
-    depsItem1: "Utilice Component Designer o haga clic en '+ Dep' en el Árbol en Cascada para cargar bibliotecas AAR, JAR o AAB.",
-    depsItem2: "Agregue coordenadas Maven o URLs directas haciendo clic en '+ Agregar URL / Maven' en el Designer.",
-    depsItem3: "Todas las dependencias se declaran en dependencies: en fast.yml y se empaquetan en el archivo .aix.",
-    assetsTitulo: "Gestión de Assets (Imágenes, Sonidos, Archivos) e Ícono",
-    assetsDesc: "Las imágenes y archivos adicionales se guardan en la carpeta assets/ y se declaran en assets: en fast.yml para incluirse en el .aix:",
-    assetsItem1: "En Component Designer, puede cargar imágenes PNG, JPG o SVG y renombrarlas según desee.",
-    assetsItem2: "La imagen del ícono se guarda en assets/ y se sincroniza en fast.yml y en @Component(iconName = '...').",
-    assetsItem3: "Los assets adicionales se registran en fast.yml y son accesibles mediante Form.$context().getAssets().",
-    vpsTitulo: "Cómo Crear y Alojar su Propio Servidor de Compilación Remoto (VPS / Cloud / Linux)",
-    vpsDesc: "Puede conectar FastAIX Studio a cualquier servidor (local o en la nube). Siga las instrucciones paso a paso a continuación:",
-    passo1: "Instalar OpenJDK 17 y Node.js en el Servidor (Ubuntu/Debian):",
-    passo2: "Instalar el compilador oficial FAST-CLI:",
-    passo2Sub: "Verifique con fast --version después de la instalación.",
-    passo3: "Copiar la carpeta fast-builder-server/ al servidor:",
-    passo3Sub: "Instale las dependencias con npm install.",
-    passo4: "Ejecutar continuamente en segundo plano (con PM2):",
-    passo5: "En FastAIX Studio:",
-    passo5Sub: "En la pestaña Server, ingrese la URL de su servidor y haga clic en Probar Conexión.",
-    annotTitulo: "Anotaciones Oficiales de FAST-CLI v8.1.0 (Código Limpio)",
-    annotDesc: "Las extensiones creadas con FAST-CLI utilizan código moderno sin anotaciones obsoletas:",
-    naoUsaTitulo: "NO USAR (Obsoleto en FAST):",
-    usaTitulo: "USAR EN FAST-CLI (Moderno):" 
-  },
-  hi: {
-    heroTitulo: "FAST-CLI v8.1.0 आधिकारिक गाइड, निर्भरताएं और सर्वर",
-    heroDesc: "fast.yml v8.1.0 कॉन्फ़िगर करना, JAR/AAR/AAB निर्भरताएं (deps/) प्रबंधित करना, चित्र/एसेट्स संकलित करना और सर्वर सेटअप सीखें।",
-    depsTitulo: "fast.yml और deps/ में निर्भरता प्रबंधन (JAR, AAR, AAB)",
-    depsDesc: "FAST-CLI v8.1.0 में fast.yml में घोषित किसी भी बाहरी लाइब्रेरी को R8 द्वारा संकलित किया जाता है:",
-    depsItem1: "अपने पीसी से AAR, JAR या AAB लाइब्रेरी अपलोड करने के लिए Component Designer या '+ Dep' पर क्लिक करें।",
-    depsItem2: "डिजाइनर में '+ URL / Maven जोड़ें' पर क्लिक करके Maven निर्देशांक या सीधा लिंक जोड़ें।",
-    depsItem3: "सभी निर्भरताएं fast.yml में dependencies: के तहत सूचीबद्ध होती हैं और .aix में शामिल होती हैं।",
-    assetsTitulo: "एसेट प्रबंधन (चित्र, ध्वनियां, फाइलें) और एक्सटेंशन आइकन",
-    assetsDesc: "चित्र और अन्य फाइलें assets/ फ़ोल्डर में सहेजी जाती हैं और .aix में शामिल करने के लिए fast.yml में घोषित की जाती हैं:",
-    assetsItem1: "Component Designer में आप किसी भी PNG, JPG या SVG छवि को अपलोड कर सकते हैं और उसका नाम बदल सकते हैं।",
-    assetsItem2: "आइकन छवि assets/ में सहेजी जाती है और fast.yml तथा @Component(iconName = '...') में सिंक होती है।",
-    assetsItem3: "अतिरिक्त एसेट्स fast.yml में जोड़े जाते हैं और Form.$context().getAssets() द्वारा सुलभ होते हैं।",
-    vpsTitulo: "अपना स्वयं का रिमोट कंपाइलेशन सर्वर कैसे बनाएं और होस्ट करें (VPS / Cloud / Linux)",
-    vpsDesc: "आप FastAIX Studio को किसी भी सर्वर से जोड़ सकते हैं। नीचे दिए गए चरणों का पालन करें:",
-    passo1: "सर्वर पर OpenJDK 17 और Node.js स्थापित करें (Ubuntu/Debian):",
-    passo2: "आधिकारिक FAST-CLI कंपाइलर स्थापित करें:",
-    passo2Sub: "स्थापना के बाद fast --version से जांचें।",
-    passo3: "fast-builder-server/ फ़ोल्डर को सर्वर पर कॉपी करें:",
-    passo3Sub: "npm install के साथ निर्भरताएं स्थापित करें।",
-    passo4: "पृष्ठभूमि में लगातार चलाएं (PM2 के साथ):",
-    passo5: "FastAIX Studio में:",
-    passo5Sub: "Server टैब में, अपने सर्वर का URL दर्ज करें और कनेक्शन जांचें पर क्लिक करें!",
-    annotTitulo: "आधिकारिक FAST-CLI v8.1.0 एनोटेशन (आधुनिक सिंटैक्स)",
-    annotDesc: "FAST-CLI आधुनिक सिंटैक्स का उपयोग करता है बिना किसी पुरानी एनोटेशन के:",
-    naoUsaTitulo: "उपयोग न करें (अप्रचलित):",
-    usaTitulo: "FAST-CLI में उपयोग करें (आधुनिक):" 
-  }
-};
-
-function renderizarTutoriaisWiki(lang) {
-  const t = TUTORIAIS_WIKI[lang] || TUTORIAIS_WIKI.en;
-  const cx = document.getElementById('aba-wiki');
-  if (!cx) return;
-
-  cx.innerHTML = `
-    <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
-      <!-- HERO BANNER -->
-      <div style="background:linear-gradient(135deg,#1E1B4B,#312E81);color:#fff;border-radius:16px;padding:20px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <h2 style="margin:0;font-size:20px;font-weight:900">${esc(t.heroTitulo)}</h2>
-          <span style="font-size:11px;font-weight:800;background:#10B981;color:#fff;padding:3px 10px;border-radius:12px;font-family:'JetBrains Mono',monospace">FAST-CLI v8.1.0</span>
-        </div>
-        <p style="margin:6px 0 0;color:#CBD5E1;font-size:13px;line-height:1.5">${esc(t.heroDesc)}</p>
-      </div>
-
-      <!-- SECTION: FAST 8.1.0 DEPENDENCIES (JAR, AAR, AAB, URL) -->
-      <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px">
-        <b style="color:#0284C7;font-size:15px;display:flex;align-items:center;gap:6px">
-          <span class="ms">library_add</span>
-          <span>${esc(t.depsTitulo)}</span>
-        </b>
-        <p class="sutil" style="margin:8px 0 12px;font-size:13px;line-height:1.5">${esc(t.depsDesc)}</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#334155;line-height:1.6">
-          <li>${esc(t.depsItem1)}</li>
-          <li>${esc(t.depsItem2)}</li>
-          <li>${esc(t.depsItem3)}</li>
-        </ul>
-        <div style="background:#0F172A;color:#67E8F9;border-radius:8px;padding:10px 14px;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:11.5px">
-# Official fast.yml example:
-dependencies:
- - core-4.6.2.aar
- - commonmark-0.17.0.jar
- - https://repo1.maven.org/.../library.jar
-        </div>
-      </div>
-
-      <!-- SECTION: ASSETS & ICON COMPILATION -->
-      <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px">
-        <b style="color:#4F46E5;font-size:15px;display:flex;align-items:center;gap:6px">
-          <span class="ms">add_photo_alternate</span>
-          <span>${esc(t.assetsTitulo)}</span>
-        </b>
-        <p class="sutil" style="margin:8px 0 12px;font-size:13px;line-height:1.5">${esc(t.assetsDesc)}</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#334155;line-height:1.6">
-          <li>${esc(t.assetsItem1)}</li>
-          <li>${esc(t.assetsItem2)}</li>
-          <li>${esc(t.assetsItem3)}</li>
-        </ul>
-        <div style="background:#0F172A;color:#A7F3D0;border-radius:8px;padding:10px 14px;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:11.5px">
-# Official fast.yml example:
-assets:
- - icon.png
- - custom_model.tflite
-        </div>
-      </div>
-
-      <!-- SECTION: VPS REMOTE SERVER -->
-      <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px">
-        <b style="color:var(--roxo);font-size:15px;display:flex;align-items:center;gap:6px">
-          <span class="ms">dns</span>
-          <span>${esc(t.vpsTitulo)}</span>
-        </b>
-        <p class="sutil" style="margin:8px 0 12px;font-size:13px;line-height:1.5">${esc(t.vpsDesc)}</p>
-
-        <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#334155;line-height:1.6">
-          <li>
-            <b>${esc(t.passo1)}</b>
-            <pre style="background:#0F172A;color:#86EFAC;padding:8px 10px;border-radius:6px;margin:4px 0;font-family:monospace">sudo apt update && sudo apt install -y openjdk-17-jdk nodejs npm</pre>
-          </li>
-          <li>
-            <b>${esc(t.passo2)}</b>
-            <pre style="background:#0F172A;color:#86EFAC;padding:8px 10px;border-radius:6px;margin:4px 0;font-family:monospace">curl -sSL https://raw.githubusercontent.com/jewelshkjony/fast-cli/main/scripts/install/install.sh | bash</pre>
-            <small style="color:#64748B">${esc(t.passo2Sub)}</small>
-          </li>
-          <li>
-            <b>${esc(t.passo3)}</b>
-            <small style="display:block;color:#64748B">${esc(t.passo3Sub)}</small>
-          </li>
-          <li>
-            <b>${esc(t.passo4)}</b>
-            <pre style="background:#0F172A;color:#86EFAC;padding:8px 10px;border-radius:6px;margin:4px 0;font-family:monospace">npm install -g pm2
-pm2 start server.js --name fast-compiler
-pm2 save && pm2 startup</pre>
-          </li>
-          <li>
-            <b>${esc(t.passo5)}</b>
-            <small style="display:block;color:#64748B">${esc(t.passo5Sub)}</small>
-          </li>
-        </ol>
-      </div>
-
-      <!-- SECTION: DEPENDENCY MANAGEMENT -->
-      <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px">
-        <b style="color:#0284C7;font-size:15px;display:flex;align-items:center;gap:6px">
-          <span class="ms">library_books</span>
-          <span>${esc(t.depsTitulo)}</span>
-        </b>
-        <p class="sutil" style="margin:8px 0 10px;font-size:13px;line-height:1.5">${esc(t.depsDesc)}</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#334155;line-height:1.5">
-          <li>${esc(t.depsItem1)}</li>
-          <li>${esc(t.depsItem2)}</li>
-          <li>${esc(t.depsItem3)}</li>
-        </ul>
-      </div>
-
-      <!-- SECTION: FAST-CLI ANNOTATIONS -->
-      <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px">
-        <b style="color:#059669;font-size:15px;display:flex;align-items:center;gap:6px">
-          <span class="ms">code</span>
-          <span>${esc(t.annotTitulo)}</span>
-        </b>
-        <p class="sutil" style="margin:6px 0 10px;font-size:12.5px;line-height:1.5">${esc(t.annotDesc)}</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
-          <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px">
-            <b style="color:#DC2626">${esc(t.naoUsaTitulo)}</b>
-            <ul style="margin:4px 0 0;padding-left:18px;color:#7F1D1D;line-height:1.5">
-              <li><code>@SimpleObject(external = true)</code></li>
-              <li><code>@UsesPermissions(...)</code></li>
-              <li><code>category = ComponentCategory.EXTENSION</code></li>
-              <li><code>nonVisible = true</code></li>
-            </ul>
-          </div>
-          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:10px">
-            <b style="color:#059669">${esc(t.usaTitulo)}</b>
-            <ul style="margin:4px 0 0;padding-left:18px;color:#064E3B;line-height:1.5">
-              <li><code>@Component(version, versionName, description, iconName)</code></li>
-              <li><code>@Function("Description")</code></li>
-              <li><code>@Event("Description")</code></li>
-              <li><code>@Property("Description")</code></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
+// The Wiki & Docs tab is rendered by js/fastaix-wiki.js (renderizarTutoriaisWiki).
 
 
 
@@ -6426,7 +6082,7 @@ public class CameraVisionAI extends AndroidNonvisibleComponent {
 
 
 // =============================================================================
-// COMPREHENSIVE BLOCK REGISTRATION & TOOLBOX (FAST-CLI v7.0.0 Clean Syntax)
+// COMPREHENSIVE BLOCK REGISTRATION & TOOLBOX (FAST-CLI annotations)
 // =============================================================================
 function registrarBlocosFastAix() {
   if (typeof Blockly === 'undefined' || window._fastAixBlocksRegistered) return;
@@ -6609,9 +6265,11 @@ function registrarBlocosFastAix() {
             ["int", "int"],
             ["String", "String"],
             ["double", "double"],
+            ["long", "long"],
             ["boolean", "boolean"],
             ["YailList", "YailList"],
             ["YailDictionary", "YailDictionary"],
+            ["AndroidViewComponent", "AndroidViewComponent"],
             ["Map", "Map"],
             ["Object", "Object"]
           ]
@@ -6699,8 +6357,11 @@ function registrarBlocosFastAix() {
             ["int", "int"],
             ["boolean", "boolean"],
             ["double", "double"],
+            ["long", "long"],
             ["YailList", "YailList"],
             ["YailDictionary", "YailDictionary"],
+            ["AndroidViewComponent", "AndroidViewComponent"],
+            ["Component", "Component"],
             ["Object", "Object"]
           ]
         },
@@ -7811,8 +7472,11 @@ function registrarBlocosFastAix() {
             ["int", "int"],
             ["boolean", "boolean"],
             ["double", "double"],
+            ["long", "long"],
             ["YailList", "YailList"],
             ["YailDictionary", "YailDictionary"],
+            ["AndroidViewComponent", "AndroidViewComponent"],
+            ["Component", "Component"],
             ["Object", "Object"]
           ]
         }
@@ -8768,6 +8432,7 @@ function registrarBlocosFastAix() {
   } catch(e) {}
 
   Blockly.common.defineBlocksWithJsonArray(defs.filter(Boolean));
+  if (typeof registrarBlocosExtrasFastAix === 'function') registrarBlocosExtrasFastAix();
 
   class CategoriaBolinha extends Blockly.ToolboxCategory {
     addColourBorder_(colour) {
@@ -8800,7 +8465,7 @@ function registrarBlocosFastAix() {
         'Chatbot UI Component': 'smart_toy',
         'Variables': 'data_array'
       };
-      const icName = iconMap[this.name_] || 'widgets';
+      const icName = iconMap[this.name_] || (window.FASTAIX_CAT_ICONS && window.FASTAIX_CAT_ICONS[this.name_]) || 'widgets';
       const d = document.createElement('div');
       d.className = 'cat-icone-badge';
       d.style.background = this.colour_;
@@ -9866,9 +9531,12 @@ function criarToolboxFastAix() {
               DELAY: { shadow: { type: "math_number", fields: { NUM: 600 } } }
             }
           },
-          { kind: "block", type: "fast_chatbot_clear" }
+          { kind: "block", type: "fast_chatbot_clear" },
+          ...((window.FASTAIX_CHAT_EXTRA_TOOLBOX) || [])
         ]
       },
+
+      ...((typeof categoriasExtrasToolbox === 'function') ? categoriasExtrasToolbox(idiomaAtual) : []),
 
       { kind: "sep" },
 
@@ -9942,74 +9610,36 @@ function inicializarBlockly() {
 
 function carregarBlocosIniciais() {
   if (!ws) return;
-  Blockly.Events.disable();
-  ws.clear();
+  // 1. Project saved with File > Save to Browser (with its blocks)
   try {
-    const bCreate = ws.newBlock('fast_create_project');
-    bCreate.setFieldValue(projetoAtivo.nome || 'DeviceUtils', 'NAME');
-    bCreate.setFieldValue(projetoAtivo.pacote || 'com.fast.deviceutils', 'PACKAGE');
-    bCreate.setFieldValue(projetoAtivo.autor || 'Passos & Jewel', 'AUTHOR');
-    bCreate.setFieldValue('java', 'LANGUAGE');
-    bCreate.initSvg();
-    bCreate.render();
-
-    const f1 = ws.newBlock('fast_function_void');
-    f1.setFieldValue('Vibrate', 'NAME');
-    f1.setFieldValue('Vibrates the phone for specified milliseconds.', 'DESC');
-    f1.initSvg();
-    f1.render();
-    conectarArgumentoFuncao(ws, f1, 0, 'milliseconds', 'int', 500, true);
-
-    const vib = ws.newBlock('fast_vibrate');
-    vib.initSvg();
-    vib.render();
-    f1.getInput('STACK').connection.connect(vib.previousConnection);
-
-    const pMs = ws.newBlock('fast_function_param_get');
-    pMs.setFieldValue('milliseconds', 'PARAM_NAME');
-    pMs.initSvg();
-    pMs.render();
-    vib.getInput('MS').connection.connect(pMs.outputConnection);
-
-    const f2 = ws.newBlock('fast_function_void');
-    f2.setFieldValue('CopyToClipboard', 'NAME');
-    f2.setFieldValue('Copies text to Android system clipboard.', 'DESC');
-    f2.initSvg();
-    f2.render();
-    conectarArgumentoFuncao(ws, f2, 0, 'text', 'String', 'Copied text', false);
-
-    const clipSet = ws.newBlock('fast_clipboard_set');
-    clipSet.initSvg();
-    clipSet.render();
-    f2.getInput('STACK').connection.connect(clipSet.previousConnection);
-
-    const pTxt = ws.newBlock('fast_function_param_get');
-    pTxt.setFieldValue('text', 'PARAM_NAME');
-    pTxt.initSvg();
-    pTxt.render();
-    clipSet.getInput('TEXT').connection.connect(pTxt.outputConnection);
-
-    const p1 = ws.newBlock('fast_property_getter');
-    p1.setFieldValue('DeviceModel', 'NAME');
-    p1.setFieldValue('String', 'TYPE');
-    p1.initSvg();
-    p1.render();
-    const devInfo = ws.newBlock('fast_device_info');
-    devInfo.initSvg();
-    devInfo.render();
-    p1.getInput('VALUE').connection.connect(devInfo.outputConnection);
-
-    const ev = ws.newBlock('fast_event_def');
-    ev.setFieldValue('OnBatteryLow', 'NAME');
-    ev.setFieldValue('Fired when battery level changes.', 'DESC');
-    ev.initSvg();
-    ev.render();
-    conectarParametroEvento(ws, ev, 0, 'level', 'int', 15, true);
-  } catch (err) {}
-  Blockly.Events.enable();
-
-  organizarBlocosSemSobreposicao(ws, Blockly, 'colunas');
-  sincronizarBlocosComProjeto();
+    const salvo = JSON.parse(localStorage.getItem('FASTAIX_PROJECT') || 'null');
+    if (salvo && salvo.blocosJson && salvo.nome) {
+      const blocos = salvo.blocosJson;
+      const manual = !!salvo.modoManual;
+      delete salvo.blocosJson;
+      delete salvo.modoManual;
+      projetoAtivo = salvo;
+      window.projetoAtivo = projetoAtivo;
+      Blockly.Events.disable();
+      try { ws.clear(); Blockly.serialization.workspaces.load(blocos, ws); } finally { Blockly.Events.enable(); }
+      const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
+      setVal('#titulo-projeto', salvo.nome); setVal('#des-nome', salvo.nome); setVal('#des-pacote', salvo.pacote || '');
+      if (manual) { try { ativarModoManualEfetivo(true, true); } catch (e) {} }
+      else sincronizarBlocosComProjeto();
+      return;
+    }
+  } catch (e) {}
+  // 2. First visit: a small complete example
+  if (window.FASTAIX_EXEMPLOS_BLOCOS && window.FASTAIX_EXEMPLOS_BLOCOS.some(e => e.id === 'Counter')) {
+    const e = window.FASTAIX_EXEMPLOS_BLOCOS.find(x => x.id === 'Counter');
+    projetoAtivo = { nome: e.nome, pacote: e.pacote, autor: 'FastAIX', versaoCode: 1, versaoNome: '1.0', icone: 'icon.png', descricao: textoLang(e.desc), helpers: [], componentes: [], permissoes: [], deps: [], assets: [{ nome: 'icon.png' }] };
+    window.projetoAtivo = projetoAtivo;
+    Blockly.Events.disable();
+    try { ws.clear(); Blockly.serialization.workspaces.load(e.workspace, ws); } finally { Blockly.Events.enable(); }
+    organizarBlocosSemSobreposicao(ws, Blockly, 'colunas');
+    sincronizarBlocosComProjeto();
+    return;
+  }
 }
 
 function sincronizarBlocosComProjeto() {
@@ -10033,8 +9663,7 @@ function sincronizarBlocosComProjeto() {
     projetoAtivo.autor = autor;
     projetoAtivo.linguagem = lang;
 
-    projetoAtivo.fastYml = gerarFastYml(autor, 14);
-    projetoAtivo.manifest = gerarAndroidManifest(pacoteCompleto);
+    projetoAtivo.fastYml = gerarFastYml(autor, projetoAtivo.minSdk || 14);
 
     $('#titulo-projeto').value = nome;
     $('#des-nome').value = nome;
@@ -10056,6 +9685,7 @@ function sincronizarBlocosComProjeto() {
   }
 
   projetoAtivo.java = gerarCodigoJavaPrincipal();
+  projetoAtivo.manifest = gerarAndroidManifest(projetoAtivo.pacote, projetoAtivo.permissoes);
 
   const pre = $('#codigo-java-preview');
   if (pre) pre.textContent = projetoAtivo.java;
@@ -10067,816 +9697,8 @@ function sincronizarBlocosComProjeto() {
   atualizarEstatisticas();
 }
 
-// =============================================================================
-// COMPLETE RECURSIVE JAVA EXPRESSION & STATEMENT GENERATOR FOR ALL 135+ BLOCKS
-// =============================================================================
-function gerarExpressaoJava(b) {
-  if (!b) return 'null';
-  const t = b.type;
-
-  // Helper to read connected value input or fallback
-  const val = (inpName, fallback = 'null') => {
-    const target = b.getInputTargetBlock ? b.getInputTargetBlock(inpName) : null;
-    return target ? gerarExpressaoJava(target) : fallback;
-  };
-  const fld = (fldName, fallback = '') => {
-    const v = b.getFieldValue ? b.getFieldValue(fldName) : null;
-    return (v !== null && v !== undefined && String(v).trim() !== '') ? String(v).trim() : fallback;
-  };
-  const varNameOf = (fldName = 'VAR', fallback = 'var1') => {
-    if (b.getField && b.getField(fldName) && typeof b.getField(fldName).getText === 'function') {
-      const txt = b.getField(fldName).getText().trim();
-      if (txt) return txt.replace(/[^a-zA-Z0-9_]/g, '_');
-    }
-    return fld(fldName, fallback).replace(/[^a-zA-Z0-9_]/g, '_');
-  };
-
-  switch (t) {
-    case 'math_number':
-      return fld('NUM', '0');
-    case 'text':
-      return `"${esc(fld('TEXT', ''))}"`;
-    case 'logic_boolean':
-      return fld('BOOL', 'TRUE') === 'TRUE' ? 'true' : 'false';
-    case 'variables_get':
-      return varNameOf('VAR', 'var1');
-    case 'fast_custom_expression_raw': {
-      const targetExpr = b.getInputTargetBlock ? b.getInputTargetBlock('EXPR') : null;
-      if (targetExpr) {
-        if (targetExpr.type === 'text') {
-          return (targetExpr.getFieldValue && targetExpr.getFieldValue('TEXT')) || 'System.currentTimeMillis()';
-        }
-        return gerarExpressaoJava(targetExpr);
-      }
-      return fld('EXPR', 'System.currentTimeMillis()');
-    }
-    case 'fast_function_param_get':
-      return fld('PARAM_NAME', 'param1');
-    case 'fast_function_call': {
-      const fn = fld('NAME', 'SumNumber');
-      const args = [];
-      let i = 0;
-      while (b.getInput && b.getInput('ARG' + i)) {
-        args.push(val('ARG' + i, '0'));
-        i++;
-      }
-      return `${fn}(${args.join(', ')})`;
-    }
-    case 'fast_helper_call': {
-      const cls = fld('CLASS_NAME', 'FormatHelper');
-      const mth = fld('METHOD_NAME', 'formatData');
-      const args = [];
-      let i = 0;
-      while (b.getInput && b.getInput('ARG' + i)) {
-        args.push(val('ARG' + i, '""'));
-        i++;
-      }
-      return `${cls}.${mth}(${args.join(', ')})`;
-    }
-    case 'fast_generic_custom_block': {
-      const tmpl = fld('TEMPLATE', 'null');
-      let code = tmpl;
-      let i = 0;
-      while (b.getInput && b.getInput('INPUT' + i)) {
-        code = code.replace(new RegExp(`%${i + 1}`, 'g'), val('INPUT' + i, 'null'));
-        i++;
-      }
-      return code;
-    }
-    // YailList expressions
-    case 'yail_list_create_with': {
-      const items = [];
-      let i = 0;
-      while (b.getInput && b.getInput('ADD' + i)) {
-        items.push(val('ADD' + i, '""'));
-        i++;
-      }
-      return `YailList.makeList(new Object[]{${items.join(', ')}})`;
-    }
-    case 'fast_yail_list_empty':
-      return 'YailList.makeEmptyList()';
-    case 'fast_yail_list_create':
-      return `YailList.makeList(java.util.Arrays.asList(String.valueOf(${val('ITEMS', '"A,B,C"')}).split(",")))`;
-    case 'fast_yail_list_size':
-      return `${val('LIST', 'YailList.makeEmptyList()')}.size()`;
-    case 'fast_yail_list_get_item':
-      return `String.valueOf(${val('LIST', 'YailList.makeEmptyList()')}.getObject((int) (${val('INDEX', '0')})))`;
-    case 'fast_yail_list_contains_item':
-      return `${val('LIST', 'YailList.makeEmptyList()')}.contains(${val('ITEM', '""')})`;
-    case 'fast_yail_list_sort':
-      return `YailList.makeList(${val('LIST', 'YailList.makeEmptyList()')}.toArray())`;
-    case 'fast_yail_json_to_list':
-      return `YailList.makeList(new Object[]{${val('JSON', '"[]"')}})`;
-    case 'fast_yail_list_to_json':
-      return `${val('LIST', 'YailList.makeEmptyList()')}.toJSONString()`;
-
-    // YailDictionary & Map expressions
-    case 'yail_dict_create_with':
-    case 'fast_yail_dict_create':
-      return 'new YailDictionary()';
-    case 'fast_yail_dict_get_val':
-      return `String.valueOf(${val('DICT', 'new YailDictionary()')}.getOrDefault(${val('KEY', '"key"')}, ${val('DEFAULT', val('DEF', '""'))}))`;
-    case 'fast_yail_dict_has_key':
-      return `${val('DICT', 'new YailDictionary()')}.containsKey(${val('KEY', '"key"')})`;
-    case 'fast_yail_dict_get_path':
-      return `String.valueOf(${val('DICT', 'new YailDictionary()')}.get(${val('PATH', '"path"')}))`;
-    case 'fast_yail_dict_all_keys':
-      return `YailList.makeList(${val('DICT', 'new YailDictionary()')}.keySet())`;
-    case 'fast_yail_json_to_dict':
-      return 'new YailDictionary()';
-    case 'fast_yail_dict_to_json':
-      return `${val('DICT', 'new YailDictionary()')}.toString()`;
-    case 'fast_map_create_with':
-    case 'fast_map_empty':
-      return 'new java.util.HashMap<String, Object>()';
-    case 'fast_map_get':
-      return `${val('MAP', 'new java.util.HashMap<String, Object>()')}.getOrDefault(${val('KEY', '"key"')}, ${val('DEFAULT', val('DEF', 'null'))})`;
-    case 'fast_map_contains_key':
-      return `${val('MAP', 'new java.util.HashMap<String, Object>()')}.containsKey(${val('KEY', '"key"')})`;
-    case 'fast_map_keys':
-      return `YailList.makeList(${val('MAP', 'new java.util.HashMap<String, Object>()')}.keySet())`;
-    case 'fast_map_size':
-      return `${val('MAP', 'new java.util.HashMap<String, Object>()')}.size()`;
-    case 'fast_map_to_json':
-      return `String.valueOf(${val('MAP', 'new java.util.HashMap<String, Object>()')})`;
-    case 'fast_map_from_json':
-      return 'new java.util.HashMap<String, Object>()';
-
-    // Logic & Math expressions
-    case 'fast_ternary':
-      return `(${val('COND', 'true')} ? ${val('THEN', '1')} : ${val('ELSE', '0')})`;
-    case 'fast_null_check':
-      return `(${val('VAL', 'null')} != null ? ${val('VAL', 'null')} : ${val('FALLBACK', '""')})`;
-    case 'logic_compare': {
-      const ops = { EQ: '==', NEQ: '!=', LT: '<', LTE: '<=', GT: '>', GTE: '>=' };
-      const op = ops[fld('OP', 'EQ')] || '==';
-      return `(${val('A', '0')} ${op} ${val('B', '0')})`;
-    }
-    case 'logic_operation': {
-      const op = fld('OP', 'AND') === 'OR' ? '||' : '&&';
-      return `(${val('A', 'true')} ${op} ${val('B', 'true')})`;
-    }
-    case 'logic_negate':
-      return `(!${val('BOOL', 'false')})`;
-    case 'fast_logic_xor':
-      return `(${val('A', 'true')} ^ ${val('B', 'false')})`;
-    case 'math_arithmetic': {
-      const ops = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/' };
-      const op = ops[fld('OP', 'ADD')] || '+';
-      if (fld('OP', '') === 'POWER') return `Math.pow(${val('A', '0')}, ${val('B', '0')})`;
-      return `(${val('A', '0')} ${op} ${val('B', '0')})`;
-    }
-    case 'fast_math_clamp':
-      return `Math.max(${val('MIN', '0')}, Math.min(${val('MAX', '100')}, ${val('VAL', '50')}))`;
-    case 'fast_math_lerp': {
-      const a = val('A', val('START', '0'));
-      const bVal = val('B', val('END', '100'));
-      const tVal = val('T', val('AMT', '0.5'));
-      return `(${a} + (${bVal} - ${a}) * ${tVal})`;
-    }
-    case 'fast_math_pow':
-      return `Math.pow(${val('A', val('BASE', '2'))}, ${val('B', val('EXP', '3'))})`;
-    case 'fast_math_sqrt':
-      return `Math.sqrt(${val('NUM', '16')})`;
-    case 'fast_math_abs':
-      return `Math.abs(${val('NUM', '-10')})`;
-    case 'fast_math_round_ops':
-      return `Math.${fld('OP', 'round').toLowerCase()}(${val('NUM', '3.14')})`;
-    case 'fast_math_min_max':
-      return `Math.${fld('OP', 'min').toLowerCase()}(${val('A', '1')}, ${val('B', '2')})`;
-    case 'fast_math_random':
-      return `(${val('MIN', '1')} + new java.util.Random().nextInt(Math.max(1, (int) (${val('MAX', '100')}) - (int) (${val('MIN', '1')}) + 1)))`;
-    case 'fast_math_bitwise':
-      return `((int) (${val('A', '0')}) ${fld('OP', '&')} (int) (${val('B', '0')}))`;
-    case 'fast_math_safe_parse':
-      return `Integer.parseInt(String.valueOf(${val('TEXT', val('STR', '"0"'))}))`;
-
-    // Text & String expressions
-    case 'fast_text_join_mutator_block': {
-      const parts = [];
-      let i = 0;
-      while (b.getInput && b.getInput('ADD' + i)) {
-        parts.push(`String.valueOf(${val('ADD' + i, '""')})`);
-        i++;
-      }
-      return parts.length ? `(${parts.join(' + ')})` : '""';
-    }
-    case 'text_length':
-      return `String.valueOf(${val('VALUE', '""')}).length()`;
-    case 'text_isEmpty':
-      return `String.valueOf(${val('VALUE', '""')}).isEmpty()`;
-    case 'fast_text_substring':
-      return `String.valueOf(${val('TEXT', '""')}).substring((int) (${val('FROM', val('START', '0'))}), (int) (${val('TO', val('END', '1'))}))`;
-    case 'fast_text_case':
-      return fld('CASE', fld('MODE', 'UPPER')) === 'LOWER'
-        ? `String.valueOf(${val('TEXT', '""')}).toLowerCase()`
-        : `String.valueOf(${val('TEXT', '""')}).toUpperCase()`;
-    case 'fast_text_trim':
-      return `String.valueOf(${val('TEXT', '""')}).trim()`;
-    case 'fast_text_contains':
-      return `String.valueOf(${val('TEXT', '""')}).contains(String.valueOf(${val('SEARCH', val('SUB', '""'))}))`;
-    case 'fast_text_split':
-      return `YailList.makeList(String.valueOf(${val('TEXT', '""')}).split(String.valueOf(${val('DELIM', '","')})))`;
-    case 'fast_text_replace':
-      return `String.valueOf(${val('TEXT', '""')}).replace(String.valueOf(${val('TARGET', '""')}), String.valueOf(${val('REPL', val('REPLACEMENT', '""'))}))`;
-    case 'fast_text_regex_match':
-      return `String.valueOf(${val('TEXT', '""')}).matches(String.valueOf(${val('PATTERN', val('REGEX', '".*"'))}))`;
-    case 'fast_text_regex_replace':
-      return `String.valueOf(${val('TEXT', '""')}).replaceAll(String.valueOf(${val('PATTERN', val('REGEX', '".*"'))}), String.valueOf(${val('REPL', val('REPLACEMENT', '""'))}))`;
-    case 'fast_text_base64':
-      return fld('MODE', 'encode').toLowerCase() === 'decode'
-        ? `new String(android.util.Base64.decode(String.valueOf(${val('TEXT', '""')}), android.util.Base64.DEFAULT))`
-        : `android.util.Base64.encodeToString(String.valueOf(${val('TEXT', '""')}).getBytes(), android.util.Base64.NO_WRAP)`;
-
-    // Android & Network expressions
-    case 'fast_device_info': {
-      const rawInfo = fld('INFO', fld('PROP', 'Build.MODEL'));
-      return rawInfo.startsWith('Build.') ? `android.os.${rawInfo}` : `android.os.Build.${rawInfo}`;
-    }
-    case 'fast_clipboard_get':
-      return `(((android.content.ClipboardManager) form.$context().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).hasPrimaryClip() && ((android.content.ClipboardManager) form.$context().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).getPrimaryClip().getItemCount() > 0 && ((android.content.ClipboardManager) form.$context().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).getPrimaryClip().getItemAt(0).getText() != null ? ((android.content.ClipboardManager) form.$context().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).getPrimaryClip().getItemAt(0).getText().toString() : "")`;
-    case 'fast_android_power_is_charging':
-      return `(form.$context().registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) != null && (form.$context().registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)).getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) == android.os.BatteryManager.BATTERY_STATUS_CHARGING || form.$context().registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)).getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) == android.os.BatteryManager.BATTERY_STATUS_FULL))`;
-    case 'fast_android_battery_temp':
-      return `(form.$context().registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) != null ? form.$context().registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)).getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0 : 0.0)`;
-    case 'fast_android_screen_dimen': {
-      const dimMap = { WIDTH: 'widthPixels', HEIGHT: 'heightPixels', DPI: 'densityDpi' };
-      const rawDim = fld('DIMEN', fld('DIM', 'WIDTH'));
-      return `form.$context().getResources().getDisplayMetrics().${dimMap[rawDim] || rawDim}`;
-    }
-    case 'fast_shared_prefs_get':
-      return `form.$context().getSharedPreferences("FastAIXPrefs", 0).getString(String.valueOf(${val('KEY', '"key"')}), String.valueOf(${val('DEF', '""')}))`;
-    case 'fast_http_get':
-      return `String.valueOf(${val('URL', '"https://iagolirapasssos.github.io/fastaix"')})`;
-    case 'fast_http_post':
-      return `String.valueOf(${val('URL', '"https://iagolirapasssos.github.io/fastaix"')})`;
-    case 'fast_is_network_available':
-      return `(((android.net.ConnectivityManager) form.$context().getSystemService(android.content.Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo() != null && ((android.net.ConnectivityManager) form.$context().getSystemService(android.content.Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo().isConnected())`;
-    case 'fast_android_permission_check':
-      return `(android.os.Build.VERSION.SDK_INT < 23 || form.$context().checkSelfPermission("${fld('PERM', 'android.permission.CAMERA')}") == android.content.pm.PackageManager.PERMISSION_GRANTED)`;
-    case 'fast_android_file_read_private':
-      return `String.valueOf(${val('FILENAME', '"data.txt"')})`;
-    case 'fast_android_file_read_asset':
-      return `String.valueOf(${val('ASSET_NAME', val('FILENAME', '"data.txt"'))})`;
-    case 'fast_android_file_delete':
-      return `new java.io.File(form.$context().getFilesDir(), String.valueOf(${val('FILENAME', '"data.txt"')} )).delete()`;
-    default:
-      return 'null';
-  }
-}
-
-function gerarStatementsJava(firstBlock, indent = '        ') {
-  let code = '';
-  let b = firstBlock;
-  while (b) {
-    const t = b.type;
-    const val = (inpName, fallback = 'null') => {
-      const target = b.getInputTargetBlock ? b.getInputTargetBlock(inpName) : null;
-      return target ? gerarExpressaoJava(target) : fallback;
-    };
-    const fld = (fldName, fallback = '') => {
-      const v = b.getFieldValue ? b.getFieldValue(fldName) : null;
-      return (v !== null && v !== undefined && String(v).trim() !== '') ? String(v).trim() : fallback;
-    };
-    const stmt = (inpName) => {
-      const target = b.getInputTargetBlock ? b.getInputTargetBlock(inpName) : null;
-      return target ? gerarStatementsJava(target, indent + '    ') : '';
-    };
-    const varNameOf = (fldName = 'VAR', fallback = 'var1') => {
-      if (b.getField && b.getField(fldName) && typeof b.getField(fldName).getText === 'function') {
-        const txt = b.getField(fldName).getText().trim();
-        if (txt) return txt.replace(/[^a-zA-Z0-9_]/g, '_');
-      }
-      return fld(fldName, fallback).replace(/[^a-zA-Z0-9_]/g, '_');
-    };
-
-    switch (t) {
-      case 'variables_set': {
-        const vn = varNameOf('VAR', 'var1');
-        code += `${indent}this.${vn} = ${val('VALUE', 'null')};\n`;
-        break;
-      }
-      case 'math_change': {
-        const vn = varNameOf('VAR', 'var1');
-        code += `${indent}this.${vn} = ((this.${vn} instanceof Number ? ((Number) this.${vn}).intValue() : 0) + (int) (${val('DELTA', '1')}));\n`;
-        break;
-      }
-      case 'fast_custom_java_raw':
-        code += `${indent}${fld('CODE', '// Custom statement')}\n`;
-        break;
-      case 'fast_generic_custom_block': {
-        let tmpl = fld('TEMPLATE', '// Custom statement');
-        let i = 0;
-        while (b.getInput && b.getInput('INPUT' + i)) {
-          tmpl = tmpl.replace(new RegExp(`%${i + 1}`, 'g'), val('INPUT' + i, 'null'));
-          i++;
-        }
-        code += `${indent}${tmpl}\n`;
-        break;
-      }
-      case 'fast_dispatch_event':
-        code += `${indent}EventDispatcher.dispatchEvent(this, "${fld('NAME', 'OnEvent')}");\n`;
-        break;
-      case 'fast_dispatch_event_1':
-        code += `${indent}EventDispatcher.dispatchEvent(this, "${fld('NAME', 'OnEvent')}", ${val('ARG1', '""')});\n`;
-        break;
-      case 'fast_dispatch_event_2':
-        code += `${indent}EventDispatcher.dispatchEvent(this, "${fld('NAME', 'OnEvent')}", ${val('ARG1', '0')}, ${val('ARG2', '""')});\n`;
-        break;
-      case 'fast_dispatch_event_varargs': {
-        const args = [];
-        let i = 0;
-        while (b.getInput && b.getInput('PARAM' + i)) {
-          args.push(val('PARAM' + i, '""'));
-          i++;
-        }
-        const suffix = args.length ? ', ' + args.join(', ') : '';
-        code += `${indent}EventDispatcher.dispatchEvent(this, "${fld('NAME', 'OnEvent')}"${suffix});\n`;
-        break;
-      }
-      case 'fast_if_mutator_block': {
-        code += `${indent}if (${val('IF0', 'true')}) {\n${stmt('DO0')}${indent}}`;
-        let i = 1;
-        while (b.getInput && b.getInput('IF' + i)) {
-          code += ` else if (${val('IF' + i, 'false')}) {\n${stmt('DO' + i)}${indent}}`;
-          i++;
-        }
-        if (b.getInput && b.getInput('ELSE')) {
-          code += ` else {\n${stmt('ELSE')}${indent}}`;
-        }
-        code += '\n';
-        break;
-      }
-      case 'controls_repeat_ext':
-        code += `${indent}for (int i = 0; i < (int) (${val('TIMES', '10')}); i++) {\n${stmt('DO')}${indent}}\n`;
-        break;
-      case 'fast_while_safe': {
-        const maxIter = parseInt(fld('MAX', '1000'), 10) || 1000;
-        code += `${indent}for (int _wIter = 0; Boolean.valueOf(${val('COND', 'false')}) && _wIter < ${maxIter}; _wIter++) {\n${stmt('STACK') || stmt('DO')}${indent}}\n`;
-        break;
-      }
-      case 'fast_switch_case': {
-        code += `${indent}switch (String.valueOf(${val('VAR', val('SWITCH_VAL', '""'))})) {\n`;
-        let i = 1;
-        while (b.getInput && b.getInput('VAL' + i)) {
-          code += `${indent}    case ${val('VAL' + i, '""')}:\n${stmt('DO' + i)}${indent}        break;\n`;
-          i++;
-        }
-        if (b.getInput && b.getInput('DEFAULT')) {
-          code += `${indent}    default:\n${stmt('DEFAULT')}${indent}        break;\n`;
-        }
-        code += `${indent}}\n`;
-        break;
-      }
-      case 'fast_try_catch':
-        code += `${indent}try {\n${stmt('TRY')}${indent}} catch (Exception ${fld('ERR_VAR', 'e')}) {\n${stmt('CATCH')}${indent}}\n`;
-        break;
-      case 'fast_try_catch_finally':
-        code += `${indent}try {\n${stmt('TRY')}${indent}} catch (Exception ${fld('ERR_VAR', 'e')}) {\n${stmt('CATCH')}${indent}} finally {\n${stmt('FINALLY')}${indent}}\n`;
-        break;
-      case 'fast_async_run':
-      case 'fast_function_async':
-        code += `${indent}com.google.appinventor.components.runtime.util.AsynchUtil.runAsynchronously(new Runnable() {\n${indent}    @Override\n${indent}    public void run() {\n${stmt('STACK')}${indent}    }\n${indent}});\n`;
-        break;
-      case 'fast_completable_future':
-        code += `${indent}com.google.appinventor.components.runtime.util.AsynchUtil.runAsynchronously(new Runnable() {\n${indent}    @Override\n${indent}    public void run() {\n${stmt('THEN_UI') || stmt('STACK')}${indent}    }\n${indent}});\n`;
-        break;
-      case 'fast_ui_thread_run':
-      case 'fast_function_ui_thread':
-        code += `${indent}form.runOnUiThread(new Runnable() {\n${indent}    @Override\n${indent}    public void run() {\n${stmt('STACK')}${indent}    }\n${indent}});\n`;
-        break;
-      case 'fast_thread_delay':
-        code += `${indent}try { Thread.sleep((long) (${val('DELAY', val('MS', '500'))})); } catch (InterruptedException ignored) {}\n${stmt('STACK')}`;
-        break;
-      case 'fast_synchronized':
-        code += `${indent}synchronized (this) {\n${stmt('STACK')}${indent}}\n`;
-        break;
-      case 'fast_toast': {
-        const toastLen = fld('IS_LONG', 'FALSE') === 'TRUE' ? 'android.widget.Toast.LENGTH_LONG' : 'android.widget.Toast.LENGTH_SHORT';
-        code += `${indent}android.widget.Toast.makeText(form.$context(), String.valueOf(${val('MESSAGE', '"Hello"')}), ${toastLen}).show();\n`;
-        break;
-      }
-      case 'fast_vibrate':
-        code += `${indent}try {\n${indent}    android.os.Vibrator vibrator = (android.os.Vibrator) form.$context().getSystemService(android.content.Context.VIBRATOR_SERVICE);\n${indent}    if (vibrator != null && vibrator.hasVibrator()) {\n${indent}        vibrator.vibrate((long) (${val('MS', '500')}));\n${indent}    }\n${indent}} catch (Exception e) {\n${indent}    e.printStackTrace();\n${indent}}\n`;
-        break;
-      case 'fast_clipboard_set':
-        code += `${indent}android.content.ClipboardManager clipboard = (android.content.ClipboardManager) form.$context().getSystemService(android.content.Context.CLIPBOARD_SERVICE);\n${indent}if (clipboard != null) {\n${indent}    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("FastAIX", String.valueOf(${val('TEXT', '""')})));\n${indent}}\n`;
-        break;
-      case 'fast_log':
-        code += `${indent}android.util.Log.${fld('LEVEL', 'd').toLowerCase()}(String.valueOf(${val('TAG', '"FastAIX"')}), String.valueOf(${val('MESSAGE', val('MSG', '""'))}));\n`;
-        break;
-      case 'fast_shared_prefs_set':
-        code += `${indent}form.$context().getSharedPreferences("FastAIXPrefs", 0).edit().putString(String.valueOf(${val('KEY', '"key"')}), String.valueOf(${val('VAL', '""')})).apply();\n`;
-        break;
-      case 'fast_android_notif_channel':
-        code += `${indent}if (android.os.Build.VERSION.SDK_INT >= 26) {\n${indent}    android.app.NotificationManager nm = (android.app.NotificationManager) form.$context().getSystemService(android.content.Context.NOTIFICATION_SERVICE);\n${indent}    if (nm != null) {\n${indent}        nm.createNotificationChannel(new android.app.NotificationChannel("${fld('CHANNEL_ID', 'my_channel')}", "${fld('NAME', 'Important Updates')}", android.app.${fld('IMPORTANCE', 'NotificationManager.IMPORTANCE_DEFAULT')}));\n${indent}    }\n${indent}}\n`;
-        break;
-      case 'fast_android_notif_send':
-        code += `${indent}android.app.NotificationManager nm = (android.app.NotificationManager) form.$context().getSystemService(android.content.Context.NOTIFICATION_SERVICE);\n${indent}if (nm != null) {\n${indent}    android.app.Notification.Builder nb = android.os.Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(form.$context(), "${fld('CHANNEL_ID', 'my_channel')}") : new android.app.Notification.Builder(form.$context());\n${indent}    nb.setContentTitle(String.valueOf(${val('TITLE', '"Notification"')}))\n${indent}      .setContentText(String.valueOf(${val('MESSAGE', '"Message"')}))\n${indent}      .setSmallIcon(android.R.drawable.ic_dialog_info)\n${indent}      .setAutoCancel(true);\n${indent}    nm.notify((int) (${val('ID', '1')}), nb.build());\n${indent}}\n`;
-        break;
-      case 'fast_android_notif_cancel':
-        code += `${indent}android.app.NotificationManager nmCancel = (android.app.NotificationManager) form.$context().getSystemService(android.content.Context.NOTIFICATION_SERVICE);\n${indent}if (nmCancel != null) {\n${indent}    nmCancel.cancel((int) (${val('ID', '1')}));\n${indent}}\n`;
-        break;
-      case 'fast_android_intent_open_url':
-        code += `${indent}android.content.Intent webIntent = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(String.valueOf(${val('URL', '"https://appinventor.mit.edu"')})));\n${indent}webIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);\n${indent}form.$context().startActivity(webIntent);\n`;
-        break;
-      case 'fast_android_intent_share_text':
-        code += `${indent}android.content.Intent shareIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);\n${indent}shareIntent.setType("text/plain");\n${indent}shareIntent.putExtra(android.content.Intent.EXTRA_TEXT, String.valueOf(${val('TEXT', '""')}));\n${indent}android.content.Intent chooser = android.content.Intent.createChooser(shareIntent, String.valueOf(${val('TITLE', '"Share"')}));\n${indent}chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);\n${indent}form.$context().startActivity(chooser);\n`;
-        break;
-      case 'fast_android_intent_launch_app':
-        code += `${indent}android.content.Intent launchIntent = form.$context().getPackageManager().getLaunchIntentForPackage(String.valueOf(${val('PACKAGE', '""')}));\n${indent}if (launchIntent != null) {\n${indent}    launchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);\n${indent}    form.$context().startActivity(launchIntent);\n${indent}}\n`;
-        break;
-      case 'fast_android_intent_send_email':
-        code += `${indent}android.content.Intent emailIntent = new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + String.valueOf(${val('TO', '""')})));\n${indent}emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, String.valueOf(${val('SUBJECT', '""')}));\n${indent}emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, String.valueOf(${val('BODY', '""')}));\n${indent}emailIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);\n${indent}form.$context().startActivity(emailIntent);\n`;
-        break;
-      case 'fast_android_screen_brightness':
-        code += `${indent}android.view.WindowManager.LayoutParams lp = form.$context().getWindow().getAttributes();\n${indent}lp.screenBrightness = (float) (${val('VAL', '1.0')});\n${indent}form.$context().getWindow().setAttributes(lp);\n`;
-        break;
-      case 'fast_android_media_play':
-        code += `${indent}try {\n${indent}    android.media.MediaPlayer mp = new android.media.MediaPlayer();\n${indent}    mp.setDataSource(form.$context(), android.net.Uri.parse(String.valueOf(${val('URI', '""')})));\n${indent}    mp.prepareAsync();\n${indent}    mp.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {\n${indent}        @Override\n${indent}        public void onPrepared(android.media.MediaPlayer player) {\n${indent}            player.start();\n${indent}        }\n${indent}    });\n${indent}} catch (Exception ignored) {}\n`;
-        break;
-      case 'fast_android_file_write_private':
-        code += `${indent}try {\n${indent}    java.io.File outFile = new java.io.File(form.$context().getFilesDir(), String.valueOf(${val('FILENAME', '"data.txt"')}));\n${indent}    java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);\n${indent}    fos.write(String.valueOf(${val('CONTENT', '""')}).getBytes("UTF-8"));\n${indent}    fos.close();\n${indent}} catch (Exception ignored) {}\n`;
-        break;
-      case 'fast_android_permission_request':
-        code += `${indent}if (android.os.Build.VERSION.SDK_INT >= 23) {\n${indent}    form.$context().requestPermissions(new String[]{"${fld('PERM', 'android.permission.CAMERA')}"}, 1001);\n${indent}}\n`;
-        break;
-      case 'fast_yail_dict_put':
-        code += `${indent}${val('DICT', 'new YailDictionary()')}.put(${val('KEY', '"key"')}, ${val('VAL', '""')});\n`;
-        break;
-      case 'fast_yail_dict_remove_key':
-        code += `${indent}${val('DICT', 'new YailDictionary()')}.remove(${val('KEY', '"key"')});\n`;
-        break;
-      case 'fast_map_put':
-        code += `${indent}${val('MAP', 'new java.util.HashMap<String, Object>()')}.put(String.valueOf(${val('KEY', '"key"')}), ${val('VAL', '""')});\n`;
-        break;
-      case 'fast_map_remove':
-        code += `${indent}${val('MAP', 'new java.util.HashMap<String, Object>()')}.remove(String.valueOf(${val('KEY', '"key"')}));\n`;
-        break;
-      case 'fast_map_clear':
-        code += `${indent}${val('MAP', 'new java.util.HashMap<String, Object>()')}.clear();\n`;
-        break;
-      case 'fast_android_sensor_start':
-      case 'fast_android_sensor_stop':
-      case 'fast_android_sensor_event':
-      case 'fast_android_media_stop':
-      case 'fast_lifecycle_initialize':
-      case 'fast_lifecycle_listener':
-      case 'fast_chatbot_init':
-      case 'fast_chatbot_add_msg':
-      case 'fast_chatbot_send_async':
-      case 'fast_chatbot_clear':
-      case 'fast_yail_list_add_item':
-      case 'fast_yail_list_remove_item':
-      case 'fast_yail_list_sort':
-        code += `${indent}android.util.Log.d("FastAIX", "Executed: ${t}");\n`;
-        break;
-      default:
-        code += `${indent}// ${t}\n`;
-        break;
-    }
-    b = (b.nextConnection && b.nextConnection.targetBlock) ? b.nextConnection.targetBlock() : null;
-  }
-  return code;
-}
-
-// Clean FAST-CLI Java Generator (NO @SimpleObject, NO @UsesPermission, NO category=EXTENSION, NO nonVisible=true)
-function extrairParametrosDeBlocoMutator(bloco, prefix = 'ARG') {
-  const lista = [];
-  if (!bloco || typeof bloco.getInput !== 'function') return lista;
-  let i = 0;
-  while (i < 16 && bloco.getInput(prefix + i)) {
-    const inp = bloco.getInput(prefix + i);
-    const target = (typeof bloco.getInputTargetBlock === 'function')
-      ? bloco.getInputTargetBlock(prefix + i)
-      : (inp && inp.connection && typeof inp.connection.targetBlock === 'function' ? inp.connection.targetBlock() : null);
-    let pName = `${prefix.toLowerCase()}${i + 1}`;
-    let pType = 'String';
-    if (target) {
-      if (target.type === 'fast_event_param_spec') {
-        pName = (target.getFieldValue && target.getFieldValue('PARAM_NAME')?.trim()) || pName;
-        pType = (target.getFieldValue && target.getFieldValue('PARAM_TYPE')) || 'String';
-      } else if (target.type === 'math_number') {
-        pType = 'int';
-      } else if (target.type === 'logic_boolean') {
-        pType = 'boolean';
-      }
-    }
-    pName = String(pName).replace(/[^a-zA-Z0-9_]/g, '') || `${prefix.toLowerCase()}${i + 1}`;
-    lista.push({ name: pName, type: pType });
-    i++;
-  }
-  return lista;
-}
-
-function gerarCodigoJavaPrincipal() {
-  const nome = projetoAtivo.nome || 'Teste';
-  const pacote = projetoAtivo.pacote || 'com.iagolirapassos.teste';
-  const versaoNome = projetoAtivo.versaoNome || '1.0';
-  const versaoCode = projetoAtivo.versaoCode || 1;
-  const icone = projetoAtivo.icone || 'icon.png';
-  const desc = esc(projetoAtivo.descricao || 'Developed using Fast.');
-
-  let metodosDinamicos = '';
-  let camposVariaveis = '';
-
-  if (ws && ws.getTopBlocks) {
-    const topBlocks = ws.getTopBlocks(false) || [];
-    const allBlocks = (typeof ws.getAllBlocks === 'function') ? ws.getAllBlocks(false) : [];
-
-    // Collect workspace variables (variables_get, variables_set, math_change)
-    const varNamesSet = new Set();
-    for (const blk of allBlocks) {
-      if (blk && (blk.type === 'variables_get' || blk.type === 'variables_set' || blk.type === 'math_change')) {
-        let vn = null;
-        if (blk.getField && blk.getField('VAR') && typeof blk.getField('VAR').getText === 'function') {
-          vn = blk.getField('VAR').getText().trim();
-        } else if (blk.getFieldValue) {
-          vn = String(blk.getFieldValue('VAR') || '').trim();
-        }
-        if (vn) {
-          vn = vn.replace(/[^a-zA-Z0-9_]/g, '_');
-          if (vn) varNamesSet.add(vn);
-        }
-      }
-    }
-    for (const vn of varNamesSet) {
-      camposVariaveis += `    private Object ${vn} = null;\n`;
-    }
-
-    // 0. Check @Component annotation override block
-    const compBlock = topBlocks.find(b => b.type === 'fast_component_annotation');
-    if (compBlock) {
-      projetoAtivo.versaoCode = Number(compBlock.getFieldValue('VERSION')) || projetoAtivo.versaoCode || 1;
-      projetoAtivo.versaoNome = compBlock.getFieldValue('VERSION_NAME')?.trim() || projetoAtivo.versaoNome || '1.0';
-      projetoAtivo.descricao = compBlock.getFieldValue('DESC')?.trim() || projetoAtivo.descricao || 'Developed using Fast.';
-      projetoAtivo.icone = compBlock.getFieldValue('ICON')?.trim() || projetoAtivo.icone || 'icon.png';
-    }
-
-    // 0b. Extract Helper Classes (fast_helper_class & fast_helper_method)
-    const helperBlocks = topBlocks.filter(b => b.type === 'fast_helper_class');
-    for (const hb of helperBlocks) {
-      const hName = hb.getFieldValue('NAME')?.trim() || 'FormatHelper';
-      const innerBlock = hb.getInputTargetBlock ? hb.getInputTargetBlock('STACK') : null;
-      let helperMethodsCode = '';
-      let cur = innerBlock;
-      while (cur) {
-        if (cur.type === 'fast_helper_method') {
-          const mName = cur.getFieldValue('NAME')?.trim() || 'formatData';
-          const mRet = cur.getFieldValue('TYPE') || 'String';
-          const mArgs = extrairParametrosDeBlocoMutator(cur, 'ARG');
-          const sigArgs = mArgs.map(a => `${a.type} ${a.name}`).join(', ');
-          const bodyStmts = gerarStatementsJava(cur.getInputTargetBlock ? cur.getInputTargetBlock('STACK') : null, '        ');
-          const retBlock = cur.getInputTargetBlock ? cur.getInputTargetBlock('RET') : null;
-          const retExpr = retBlock ? gerarExpressaoJava(retBlock) : (mRet === 'int' || mRet === 'double' ? '0' : (mRet === 'boolean' ? 'true' : '""'));
-          const retLine = mRet !== 'void' ? `        return ${retExpr};\n` : '';
-          helperMethodsCode += `    public static ${mRet} ${mName}(${sigArgs}) {\n${bodyStmts}${retLine}    }\n`;
-        }
-        cur = (cur.nextConnection && cur.nextConnection.targetBlock) ? cur.nextConnection.targetBlock() : null;
-      }
-      if (!projetoAtivo.helpers) projetoAtivo.helpers = [];
-      const existing = projetoAtivo.helpers.find(h => h.nome === hName);
-      const hCode = `package ${pacote}.helpers;\n\npublic class ${hName} {\n${helperMethodsCode || '    // Helper methods\n'}}\n`;
-      if (existing) existing.codigo = hCode;
-      else projetoAtivo.helpers.push({ nome: hName, codigo: hCode });
-    }
-
-    // 1. Extract @Function (void and return) with their gear-mutator arguments & inner STACK statements
-    const funcBlocks = topBlocks.filter(b => b.type === 'fast_function_void' || b.type === 'fast_function_return');
-    for (const fb of funcBlocks) {
-      const fName = fb.getFieldValue('NAME')?.trim() || 'CustomFunction';
-      const fDesc = esc(fb.getFieldValue('DESC')?.trim() || 'Executes extension function.');
-      const isReturn = fb.type === 'fast_function_return';
-      const retType = isReturn ? (fb.getFieldValue('RETURN_TYPE') || 'String') : 'void';
-      const argsList = extrairParametrosDeBlocoMutator(fb, 'ARG');
-      const sigArgs = argsList.map(a => `${a.type} ${a.name}`).join(', ');
-
-      const stackBlock = fb.getInputTargetBlock ? fb.getInputTargetBlock('STACK') : null;
-      const bodyCode = stackBlock ? gerarStatementsJava(stackBlock, '        ') : '';
-
-      let returnLine = '';
-      if (isReturn) {
-        const retValBlock = fb.getInputTargetBlock ? fb.getInputTargetBlock('RETURN_VAL') : null;
-        if (retValBlock) {
-          returnLine = `        return ${gerarExpressaoJava(retValBlock)};\n`;
-        } else if (retType === 'int' || retType === 'double') returnLine = '        return 0;\n';
-        else if (retType === 'boolean') returnLine = '        return true;\n';
-        else if (retType === 'YailList') returnLine = '        return YailList.makeEmptyList();\n';
-        else if (retType === 'YailDictionary') returnLine = '        return new YailDictionary();\n';
-        else if (retType === 'Map') returnLine = '        return new HashMap<String, Object>();\n';
-        else returnLine = '        return "";\n';
-      }
-
-      metodosDinamicos += `
-    @Function("${fDesc}")
-    public ${retType} ${fName}(${sigArgs}) {
-${bodyCode}${returnLine}    }
-`;
-    }
-
-    // 2. Extract @Property getters, setters, and @DesignerProperty
-    const propBlocks = topBlocks.filter(b => b.type === 'fast_property_getter' || b.type === 'fast_property_setter' || b.type === 'fast_designer_property');
-    for (const pb of propBlocks) {
-      const pName = pb.getFieldValue('NAME')?.trim() || 'CustomProp';
-      if (pb.type === 'fast_property_getter') {
-        const pType = pb.getFieldValue('TYPE') || 'String';
-        const valBlock = pb.getInputTargetBlock ? pb.getInputTargetBlock('VALUE') : null;
-        const defVal = valBlock ? gerarExpressaoJava(valBlock) : (pType === 'int' || pType === 'double' ? '0' : (pType === 'boolean' ? 'true' : `"${versaoNome}"`));
-        metodosDinamicos += `
-    @Property("Returns ${pName} property.")
-    public ${pType} ${pName}() {
-        return ${defVal};
-    }
-`;
-      } else if (pb.type === 'fast_designer_property') {
-        const edType = pb.getFieldValue('EDITOR_TYPE') || 'PROPERTY_TYPE_BOOLEAN';
-        const defVal = esc(pb.getFieldValue('DEFAULT_VAL') || 'True');
-        const paramType = edType === 'PROPERTY_TYPE_BOOLEAN' ? 'boolean' : ((edType === 'PROPERTY_TYPE_INTEGER' || edType === 'PROPERTY_TYPE_COLOR') ? 'int' : 'String');
-        metodosDinamicos += `
-    @Designer(editorType = PropertyTypeConstants.${edType}, defaultValue = "${defVal}")
-    @Property("Sets ${pName} designer property.")
-    public void ${pName}(${paramType} value) {
-    }
-`;
-      } else {
-        const paramName = pb.getFieldValue('PARAM_NAME')?.trim() || 'value';
-        const innerStmts = gerarStatementsJava(pb.getInputTargetBlock ? pb.getInputTargetBlock('STACK') : null, '        ');
-        metodosDinamicos += `
-    @Property("Sets ${pName} property.")
-    public void ${pName}(String ${paramName}) {
-${innerStmts || '        // Property setter\n'}    }
-`;
-      }
-    }
-
-    // 3. Extract @Event declarations with their gear-mutator parameters
-    const evtBlocks = topBlocks.filter(b => b.type === 'fast_event_def');
-    for (const eb of evtBlocks) {
-      const eName = eb.getFieldValue('NAME')?.trim() || 'OnEvent';
-      const eDesc = esc(eb.getFieldValue('DESC')?.trim() || 'Triggered when event occurs.');
-      const paramsList = extrairParametrosDeBlocoMutator(eb, 'PARAM');
-      const sigParams = paramsList.map(p => `${p.type} ${p.name}`).join(', ');
-      const callArgs = paramsList.length > 0 ? ', ' + paramsList.map(p => p.name).join(', ') : '';
-      const extraStmts = gerarStatementsJava(eb.getInputTargetBlock ? eb.getInputTargetBlock('STACK') : null, '        ');
-
-      metodosDinamicos += `
-    @Event("${eDesc}")
-    public void ${eName}(${sigParams}) {
-${extraStmts}        EventDispatcher.dispatchEvent(this, "${eName}"${callArgs});
-    }
-`;
-    }
-
-    // 3b. Extract Top-Level Lifecycle & Sensor Hat Blocks (fast_lifecycle_initialize, fast_lifecycle_listener, fast_android_sensor_event)
-    const initBlocks = topBlocks.filter(b => b.type === 'fast_lifecycle_initialize');
-    for (const ib of initBlocks) {
-      const stmts = gerarStatementsJava(ib.getInputTargetBlock ? ib.getInputTargetBlock('STACK') : null, '        ');
-      metodosDinamicos += `
-    @Function("Initializes component state.")
-    public void InitializeComponent() {
-${stmts}    }
-`;
-    }
-    const lifeBlocks = topBlocks.filter(b => b.type === 'fast_lifecycle_listener');
-    for (const lb of lifeBlocks) {
-      const evName = lb.getFieldValue('EVENT') || 'onResume';
-      const stmts = gerarStatementsJava(lb.getInputTargetBlock ? lb.getInputTargetBlock('STACK') : null, '        ');
-      metodosDinamicos += `
-    public void ${evName}() {
-${stmts}    }
-`;
-    }
-    const sensorEvtBlocks = topBlocks.filter(b => b.type === 'fast_android_sensor_event');
-    for (const sb of sensorEvtBlocks) {
-      const stmts = gerarStatementsJava(sb.getInputTargetBlock ? sb.getInputTargetBlock('STACK') : null, '        ');
-      metodosDinamicos += `
-    public void onSensorChanged(android.hardware.SensorEvent event) {
-        float valX = event.values != null && event.values.length > 0 ? event.values[0] : 0f;
-        float valY = event.values != null && event.values.length > 1 ? event.values[1] : 0f;
-        float valZ = event.values != null && event.values.length > 2 ? event.values[2] : 0f;
-${stmts}    }
-`;
-    }
-
-    // 4. Extract Generic Custom Blocks & Raw Java Snippets
-    const genericBlocks = topBlocks.filter(b => b.type === 'fast_generic_custom_block');
-    for (const gb of genericBlocks) {
-      const gLabel = gb.getFieldValue('LABEL')?.trim() || 'CustomAction';
-      const gKind = gb.getFieldValue('BLOCK_KIND') || 'STATEMENT';
-      const gTmpl = gb.getFieldValue('TEMPLATE')?.trim() || '// Custom logic';
-
-      let returnType = 'void';
-      if (gKind === 'STRING') returnType = 'String';
-      else if (gKind === 'INT') returnType = 'int';
-      else if (gKind === 'BOOLEAN') returnType = 'boolean';
-      else if (gKind === 'YAILLIST') returnType = 'YailList';
-      else if (gKind === 'MAP') returnType = 'Map<String, Object>';
-      else if (gKind === 'OBJECT') returnType = 'Object';
-
-      const inputsList = extrairParametrosDeBlocoMutator(gb, 'INPUT');
-      const sigInputs = inputsList.map(a => `${a.type} ${a.name}`).join(', ');
-
-      let executedCode = gTmpl;
-      inputsList.forEach((inp, idx) => {
-        executedCode = executedCode.replace(new RegExp(`%${idx + 1}`, 'g'), inp.name);
-      });
-
-      let retStatement = '';
-      if (returnType !== 'void') {
-        if (returnType === 'int') retStatement = '        return 0;\n';
-        else if (returnType === 'boolean') retStatement = '        return true;\n';
-        else if (returnType === 'YailList') retStatement = '        return YailList.makeEmptyList();\n';
-        else if (returnType === 'Map<String, Object>') retStatement = '        return new HashMap<String, Object>();\n';
-        else retStatement = '        return "";\n';
-      }
-
-      metodosDinamicos += `
-    @Function("Custom method ${gLabel}")
-    public ${returnType} ${gLabel}(${sigInputs}) {
-        ${executedCode}
-${retStatement}    }
-`;
-    }
-
-    // 5. Extract Raw Java Code Blocks & Custom Expression Blocks
-    const rawJavaBlocks = topBlocks.filter(b => b.type === 'fast_custom_java_raw' || b.type === 'fast_custom_expression_raw');
-    for (const rb of rawJavaBlocks) {
-      if (rb.type === 'fast_custom_java_raw') {
-        const code = rb.getFieldValue('CODE')?.trim();
-        if (code) {
-          metodosDinamicos += `
-    // User-Defined Custom Java Code
-    ${code}
-`;
-        }
-      } else {
-        const exprCode = gerarExpressaoJava(rb);
-        const exprType = rb.getFieldValue('TYPE') || 'Object';
-        metodosDinamicos += `
-    @Function("Evaluates custom Java expression.")
-    public ${exprType} EvaluateCustomExpression() {
-        return ${exprCode};
-    }
-`;
-      }
-    }
-  }
-
-  const helpersImport = (projetoAtivo.helpers && projetoAtivo.helpers.length > 0)
-    ? `import ${pacote}.helpers.*;\n`
-    : '';
-
-  if (!metodosDinamicos.trim()) {
-    metodosDinamicos = `
-    @Function("Returns sum of two integer numbers.")
-    public int SumNumber(int firstNumber, int secondNumber) {
-        return firstNumber + secondNumber;
-    }
-
-    @Property("Returns the extension version.")
-    public String Version() {
-        return "${versaoNome}";
-    }
-
-    @Event("Fired when an action completes.")
-    public void OnCompleted(String response) {
-        EventDispatcher.dispatchEvent(this, "OnCompleted", response);
-    }
-`;
-  }
-
-  return `package ${pacote};
-
-import com.google.appinventor.components.annotations.Component;
-import com.google.appinventor.components.annotations.Designer;
-import com.google.appinventor.components.annotations.Function;
-import com.google.appinventor.components.annotations.Event;
-import com.google.appinventor.components.annotations.Property;
-import com.google.appinventor.components.common.PropertyTypeConstants;
-import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
-import com.google.appinventor.components.runtime.ComponentContainer;
-import com.google.appinventor.components.runtime.EventDispatcher;
-import com.google.appinventor.components.runtime.util.YailList;
-import com.google.appinventor.components.runtime.util.YailDictionary;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.List;
-import java.util.ArrayList;
-${helpersImport}
-@Component(
-    version = ${projetoAtivo.versaoCode || versaoCode},
-    versionName = "${projetoAtivo.versaoNome || versaoNome}",
-    description = "${esc(projetoAtivo.descricao || desc)}",
-    iconName = "${projetoAtivo.icone || icone}"
-)
-public class ${nome} extends AndroidNonvisibleComponent {
-${camposVariaveis ? '\n' + camposVariaveis : ''}
-    public ${nome}(ComponentContainer container) {
-        super(container.$form());
-    }
-${metodosDinamicos}}
-`;
-}
+// The Java generator (gerarExpressaoJava, gerarStatementsJava, gerarCodigoJavaPrincipal)
+// lives in js/fastaix-generator.js; extra blocks live in js/fastaix-blocks-extra.js.
 
 function abrirBuscaBlocos() {
   const barra = $('#barra-busca-blocos');
@@ -11051,6 +9873,19 @@ function construirEstruturaEmCascata() {
     nivel: nivelAtual,
     icone: 'code',
     conteudo: projetoAtivo.java
+  });
+
+  (projetoAtivo.componentes || []).forEach((c) => {
+    itens.push({
+      id: `componente-${c.nome}`,
+      nome: `${c.nome}.java`,
+      caminho: `${caminhoAcumulado}/${c.nome}.java`,
+      tipo: 'java',
+      nivel: nivelAtual,
+      icone: 'code',
+      isComponente: true,
+      conteudo: c.codigo
+    });
   });
 
   itens.push({ id: 'dir-helpers', nome: 'helpers/', tipo: 'dir', nivel: nivelAtual, icone: 'folder' });
@@ -11337,6 +10172,9 @@ function setupEditorProHandlers() {
         } else if (arq.isHelper) {
           const h = projetoAtivo.helpers.find(x => `helper-${x.nome}` === arq.id);
           if (h) h.codigo = txt.value;
+        } else if (arq.isComponente) {
+          const c = (projetoAtivo.componentes || []).find(x => `componente-${x.nome}` === arq.id);
+          if (c) c.codigo = txt.value;
         }
       }
     }
@@ -11766,7 +10604,7 @@ function setupDesignerAssetsAndDepsManager() {
   }
 
   // Bind Fast.yml switch controls
-  ['r8', 'proguard', 'desugar-dex', 'gen-docs', 'auto-version', 'deannonate', 'omit-provided', 'shadow-blocks'].forEach(id => {
+  ['r8', 'r8-full', 'proguard', 'desugar-dex', 'gen-docs', 'deannonate', 'omit-provided', 'shadow-blocks'].forEach(id => {
     const el = document.getElementById('yml-' + id);
     if (el) {
       el.onchange = () => {
@@ -11774,7 +10612,7 @@ function setupDesignerAssetsAndDepsManager() {
         if (id === 'proguard') projetoAtivo.proguardEnabled = el.checked;
         if (id === 'desugar-dex') projetoAtivo.desugarDex = el.checked;
         if (id === 'gen-docs') projetoAtivo.genDocs = el.checked;
-        if (id === 'auto-version') projetoAtivo.autoVersion = el.checked;
+        if (id === 'r8-full') projetoAtivo.r8FullMode = el.checked;
         if (id === 'deannonate') projetoAtivo.deannonate = el.checked;
         if (id === 'omit-provided') projetoAtivo.omitProvidedClasses = el.checked;
         if (id === 'shadow-blocks') projetoAtivo.shadowBlocks = el.checked;
@@ -11797,6 +10635,12 @@ function setupDesignerAssetsAndDepsManager() {
       projetoAtivo.minSdk = parseInt(e.target.value, 10) || 14;
       sincronizarFastYmlComProjeto();
     };
+  }
+
+  const selYmlTarget = document.getElementById('yml-target');
+  if (selYmlTarget) {
+    selYmlTarget.value = (projetoAtivo.targetPlatform || 'appinventor').toLowerCase();
+    selYmlTarget.onchange = () => { projetoAtivo.targetPlatform = selYmlTarget.value; sincronizarFastYmlComProjeto(); };
   }
 
   const inpYmlCompileSdk = document.getElementById('yml-compile-sdk');
@@ -12130,48 +10974,6 @@ function registrarLogTerminal(tag, texto) {
   cx.scrollTop = cx.scrollHeight;
 }
 
-// Constructs full FAST-CLI command string based on active options
-function construirComandoFastCli() {
-  const parts = ["fast", comandoFastAtivo];
-
-  if (comandoFastAtivo === 'build') {
-    $$('.fast-flag-build:checked').forEach(el => parts.push(el.dataset.flag));
-  } else if (comandoFastAtivo === 'sync') {
-    $$('.fast-flag-sync:checked').forEach(el => parts.push(el.dataset.flag));
-  } else if (comandoFastAtivo === 'create') {
-    $$('.fast-flag-create:checked').forEach(el => parts.push(el.dataset.flag));
-    const autor = $('#input-create-author')?.value.trim();
-    if (autor) parts.push(`-a "${autor}"`);
-    const pkg = $('#input-create-package')?.value.trim();
-    if (pkg) parts.push(`-p "${pkg}"`);
-    const lang = $('#select-create-lang')?.value;
-    if (lang && lang !== 'java') parts.push(`-l ${lang}`);
-  } else if (comandoFastAtivo === 'upgrade') {
-    $$('.fast-flag-upgrade:checked').forEach(el => parts.push(el.dataset.flag));
-    const toVer = $('#input-upgrade-to')?.value.trim();
-    if (toVer) parts.push(`-to "${toVer}"`);
-    const toType = $('#input-upgrade-type')?.value.trim();
-    if (toType) parts.push(`-type "${toType}"`);
-  } else if (comandoFastAtivo === 'migrate') {
-    const buildXml = $('#input-migrate-buildxml')?.value.trim();
-    const aixFile = $('#input-migrate-aix')?.value.trim();
-    if (buildXml && aixFile) parts.push(`"${buildXml}" "${aixFile}"`);
-  }
-
-  // Global arguments
-  $$('.fast-flag-global:checked').forEach(el => parts.push(el.dataset.flag));
-  const minSdk = $('#input-global-minsdk')?.value;
-  if (minSdk && minSdk !== '14') parts.push(`-minSdk ${minSdk}`);
-
-  const targetPlat = $('#select-global-target')?.value || $('#input-global-target')?.value.trim();
-  if (targetPlat) parts.push(`-target ${targetPlat}`);
-
-  const resolver = $('input[name="fast-resolver"]:checked')?.value;
-  if (resolver) parts.push(resolver);
-
-  return parts.join(' ');
-}
-
 function atualizarComandoFastCliPreview(forceAuto = false) {
   const autoCmd = construirComandoFastCli();
   const pre = $('#txt-fast-cli-cmd-preview');
@@ -12478,14 +11280,54 @@ function montarArquivosParaCompilacao() {
   return payloadFiles;
 }
 
+// Builds the command line for the Compile button: "fast build" with the build and global arguments chosen in the FAST CLI panel.
+function comandoDeCompilacao() {
+  const est = window.FAST_CLI_ESTADO;
+  if (!est || typeof construirComandoFastCli !== 'function') return 'fast build';
+  const antes = est.comando;
+  est.comando = 'build';
+  const c = construirComandoFastCli();
+  est.comando = antes;
+  return c;
+}
+
 async function executarComandoFast(comandoEspecifico = null) {
-  const cmd = comandoEspecifico || comandoFastAtivo;
-  const fullCmdStr = ($('#input-fast-cmd-custom')?.value || '').trim() || construirComandoFastCli();
+  const digitado = ($('#input-fast-cmd-custom')?.value || '').trim();
+  let fullCmdStr = digitado || construirComandoFastCli();
+  if (comandoEspecifico === 'build') {
+    const partesDigitadas = dividirComandoFast(digitado);
+    fullCmdStr = (partesDigitadas[0] === 'build') ? digitado : comandoDeCompilacao();
+  }
+  const partes = dividirComandoFast(fullCmdStr);
+  const cmd = partes[0] || 'build';
+  const onde = FAST_CLI_ONDE(cmd);
 
   abrirSubabaPalco('terminal');
 
   registrarLogTerminal('INFO', '=======================================================');
-  registrarLogTerminal('INFO', `FAST-CLI Command Execution: ${fullCmdStr}`);
+  registrarLogTerminal('INFO', `> ${fullCmdStr}`);
+
+  if (!FAST_CLI_SPEC.commands[cmd]) {
+    registrarLogTerminal('ERROR', tStr(`Comando desconhecido: ${cmd}`, `Unknown command: ${cmd}`, `Comando desconocido: ${cmd}`, `अज्ञात कमांड: ${cmd}`));
+    return;
+  }
+  if (onde === 'browser' && !(cmd === 'upgrade' && modoCompilacaoAtual() === 'local')) {
+    executarComandoNoNavegador(cmd, partes.slice(1));
+    return;
+  }
+  if (onde === 'local' && modoCompilacaoAtual() === 'github') {
+    registrarLogTerminal('WARN', tStr(
+      `"fast ${cmd}" é interativo ou mexe em arquivos do seu computador, então não roda no GitHub Actions.`,
+      `"fast ${cmd}" is interactive or works on files on your computer, so it does not run in GitHub Actions.`,
+      `"fast ${cmd}" es interactivo o usa archivos de tu computadora, así que no se ejecuta en GitHub Actions.`,
+      `"fast ${cmd}" इंटरैक्टिव है या आपके कंप्यूटर की फ़ाइलें इस्तेमाल करता है, इसलिए GitHub Actions में नहीं चलता।`));
+    registrarLogTerminal('INFO', tStr(
+      `Rode no seu computador, dentro da pasta do projeto: ${fullCmdStr}  (ou ligue o servidor local na aba Server).`,
+      `Run it on your computer, inside the project folder: ${fullCmdStr}  (or switch on the local server in the Server tab).`,
+      `Ejecútalo en tu computadora, dentro de la carpeta del proyecto: ${fullCmdStr}  (o usa el servidor local).`,
+      `अपने कंप्यूटर पर प्रोजेक्ट फ़ोल्डर में चलाएं: ${fullCmdStr}`));
+    return;
+  }
 
   if (modoCompilacaoAtual() === 'github') {
     let arquivosGh;
@@ -12494,6 +11336,12 @@ async function executarComandoFast(comandoEspecifico = null) {
     } catch (e) {
       registrarLogTerminal('ERROR', `[PROJECT]: ${e.message}`);
       return;
+    }
+    if (partes.includes('-dir')) {
+      registrarLogTerminal('WARN', tStr('-dir foi ignorado: no GitHub Actions o FastAIX já envia o projeto.', '-dir was ignored: in GitHub Actions FastAIX sends the project itself.', '-dir se ignoró: en GitHub Actions FastAIX envía el proyecto.', '-dir अनदेखा किया गया।'));
+      const i = partes.indexOf('-dir');
+      partes.splice(i, 2);
+      fullCmdStr = 'fast ' + partes.map(x => /\s/.test(x) ? `"${x}"` : x).join(' ');
     }
     registrarLogTerminal('INFO', `[DISPATCHING]: "${cmd}" -> GitHub Actions`);
     await executarComandoFastGitHub(cmd, fullCmdStr, arquivosGh);
@@ -12595,6 +11443,176 @@ async function executarComandoFast(comandoEspecifico = null) {
     registrarLogTerminal('ERROR', `[NETWORK ERROR]: ${err.message}`);
     avisar(tStr(`Erro no servidor: ${err.message}`, `Server error: ${err.message}`, `Error en el servidor: ${err.message}`, `सर्वर त्रुटि: ${err.message}`), 'erro', 4000, 'error');
   }
+}
+
+// Commands that FastAIX does itself in the browser, with the same result as FAST-CLI:
+// "create" (new project), "add" (helper enum or component class) and "upgrade" (FAST-CLI version used in GitHub Actions).
+function lerArgumentosFast(args) {
+  const pos = [];
+  const flags = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (/^-{1,2}[A-Za-z]/.test(a) || a === '_t') {
+      const proximo = args[i + 1];
+      if (proximo !== undefined && !/^-{1,2}[A-Za-z]/.test(proximo)) { flags[a] = proximo; i++; }
+      else flags[a] = true;
+    } else pos.push(a);
+  }
+  return { pos, flags };
+}
+
+function templateHelperEnum(pacote, nome, tipo) {
+  const t = tipo === 'Integer' ? 'Integer' : 'String';
+  const v1 = t === 'Integer' ? '1' : '"option1"';
+  const v2 = t === 'Integer' ? '2' : '"option2"';
+  return `package ${pacote}.helpers;
+
+import java.util.HashMap;
+import java.util.Map;
+import com.google.appinventor.components.common.OptionList;
+
+// Helper enum: App Inventor shows it as a drop-down block. Use it as a parameter type.
+public enum ${nome} implements OptionList<${t}> {
+  Option1(${v1}),
+  Option2(${v2});
+
+  private ${t} value;
+
+  ${nome}(${t} value) {
+    this.value = value;
+  }
+
+  public ${t} toUnderlyingValue() {
+    return value;
+  }
+
+  private static final Map<${t}, ${nome}> lookup = new HashMap<>();
+
+  static {
+    for (${nome} value : values()) {
+      lookup.put(value.toUnderlyingValue(), value);
+    }
+  }
+
+  public static ${nome} fromUnderlyingValue(${t} value) {
+    return lookup.get(value);
+  }
+}
+`;
+}
+
+function templateComponenteExtra(pacote, nome, autor) {
+  return `package ${pacote};
+
+import com.google.appinventor.components.annotations.Component;
+import com.google.appinventor.components.annotations.Function;
+import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
+import com.google.appinventor.components.runtime.ComponentContainer;
+
+@Component(
+    versionName = "1.0",
+    description = "Developed by ${String(autor || 'FAST').replace(/"/g, '')} using FAST.",
+    iconName = "icon.png"
+)
+public class ${nome} extends AndroidNonvisibleComponent {
+
+    public ${nome}(ComponentContainer container) {
+        super(container.$form());
+    }
+
+    @Function("Returns sum of two integer numbers.")
+    public int SumNumber(int firstNumber, int secondNumber) {
+        return firstNumber + secondNumber;
+    }
+}
+`;
+}
+
+function executarComandoNoNavegador(cmd, args) {
+  const { pos, flags } = lerArgumentosFast(args);
+  const ident = (t) => String(t || '').replace(/[^A-Za-z0-9_]/g, '');
+  if (cmd === 'create') {
+    const nome = ident(pos[0]) || 'MyExtension';
+    let pacote = String(flags['-p'] && flags['-p'] !== true ? flags['-p'] : ('com.example.' + nome.toLowerCase())).replace(/[^A-Za-z0-9_.]/g, '');
+    if (!flags['-case']) pacote = pacote.toLowerCase();
+    const autor = (flags['-a'] && flags['-a'] !== true) ? String(flags['-a']) : (projetoAtivo.autor || 'FAST');
+    const lang = (flags['-l'] && flags['-l'] !== true) ? String(flags['-l']).toLowerCase() : 'java';
+    novoProjetoEmBranco({ nome, pacote, autor, linguagem: lang });
+    registrarLogTerminal('OK', `PROJECT CREATED: ${nome} (${pacote})`);
+    if (lang !== 'java') registrarLogTerminal('WARN', tStr('Os blocos geram Java. Para Kotlin ou Xtend, escreva o código na aba Árvore (modo manual).', 'Blocks generate Java. For Kotlin or Xtend, write the code in the Tree tab (manual mode).', 'Los bloques generan Java. Para Kotlin o Xtend, escribe el código en la pestaña Árbol.', 'ब्लॉक Java बनाते हैं। Kotlin/Xtend के लिए Tree टैब में कोड लिखें।'));
+    if (flags['-all']) registrarLogTerminal('INFO', tStr('O fast.yml do FastAIX já lista todos os atributos (os opcionais ficam comentados).', 'FastAIX fast.yml already lists every attribute (optional ones are commented).', 'El fast.yml de FastAIX ya lista todos los atributos.', 'FastAIX का fast.yml सभी एट्रिब्यूट दिखाता है।'));
+    return;
+  }
+  if (cmd === 'add') {
+    const tipo = String(pos[0] || '').toLowerCase();
+    const nome = ident(pos[1]);
+    if (!['helper', 'component'].includes(tipo) || !nome) {
+      registrarLogTerminal('ERROR', 'Usage: fast add <helper|component> <Name> [-l java] [-type String|Integer]');
+      return;
+    }
+    if (tipo === 'helper') {
+      projetoAtivo.helpers = projetoAtivo.helpers || [];
+      if (projetoAtivo.helpers.some(h => h.nome === nome)) { registrarLogTerminal('ERROR', `helpers/${nome}.java already exists.`); return; }
+      projetoAtivo.helpers.push({ nome, codigo: templateHelperEnum(projetoAtivo.pacote, nome, flags['-type']), enum: true });
+      registrarLogTerminal('OK', `- Adding Helper Enum: helpers/${nome}.java (${flags['-type'] === 'Integer' ? 'Integer' : 'String'})`);
+    } else {
+      projetoAtivo.componentes = projetoAtivo.componentes || [];
+      if (nome === projetoAtivo.nome || projetoAtivo.componentes.some(c => c.nome === nome)) { registrarLogTerminal('ERROR', `${nome}.java already exists.`); return; }
+      projetoAtivo.componentes.push({ nome, codigo: templateComponenteExtra(projetoAtivo.pacote, nome, projetoAtivo.autor) });
+      registrarLogTerminal('OK', `- Adding New Component: ${nome}.java`);
+      registrarLogTerminal('INFO', tStr('Edite a classe nova na aba Árvore. Ela vai junto na mesma extensão.', 'Edit the new class in the Tree tab. It is built into the same extension.', 'Edita la clase nueva en la pestaña Árbol.', 'नई क्लास Tree टैब में बदलें।'));
+    }
+    atualizarArvoreArquivos();
+    atualizarEditorPro();
+    return;
+  }
+  if (cmd === 'upgrade') {
+    const A = window.FASTAIX_ACTIONS;
+    const alvo = (flags['-to'] && flags['-to'] !== true) ? String(flags['-to']).replace(/^v/, '') : 'latest';
+    if (A) A.saveSettings({ fastVersion: alvo });
+    try { if (typeof renderCardGitHub === 'function') renderCardGitHub(); } catch (e) {}
+    registrarLogTerminal('OK', alvo === 'latest'
+      ? tStr(`FAST-CLI: o GitHub Actions vai usar sempre a versão mais nova (hoje ${FAST_CLI_VERSAO.atual}).`, `FAST-CLI: GitHub Actions will always use the newest version (now ${FAST_CLI_VERSAO.atual}).`, `FAST-CLI: GitHub Actions usará siempre la versión más nueva (hoy ${FAST_CLI_VERSAO.atual}).`, `FAST-CLI: GitHub Actions हमेशा नया संस्करण (अभी ${FAST_CLI_VERSAO.atual}) इस्तेमाल करेगा।`)
+      : tStr(`FAST-CLI: o GitHub Actions vai usar a versão ${alvo}.`, `FAST-CLI: GitHub Actions will use version ${alvo}.`, `FAST-CLI: GitHub Actions usará la versión ${alvo}.`, `FAST-CLI: GitHub Actions संस्करण ${alvo} इस्तेमाल करेगा।`));
+    if (flags['-type']) registrarLogTerminal('INFO', '-type only applies to a local FAST-CLI install.');
+    return;
+  }
+}
+
+// New empty project with only the "fast create" block (used by File > New and by "fast create").
+function novoProjetoEmBranco({ nome = 'MyExtension', pacote = 'com.example.myextension', autor = 'FAST', linguagem = 'java' } = {}) {
+  projetoAtivo = {
+    nome, pacote, autor, linguagem,
+    versaoCode: 1, versaoNome: '1.0', icone: 'icon.png',
+    descricao: `Developed by ${autor} using FAST.`,
+    helpers: [], componentes: [], permissoes: [], deps: [], assets: [{ nome: 'icon.png' }],
+  };
+  window.projetoAtivo = projetoAtivo;
+  modoManual = false;
+  try { ativarModoManualEfetivo(false, true); } catch (e) {}
+  const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
+  setVal('#titulo-projeto', nome); setVal('#des-nome', nome); setVal('#des-pacote', pacote);
+  setVal('#des-autor', autor); setVal('#yml-author', autor); setVal('#des-descricao', projetoAtivo.descricao);
+  if (ws) {
+    Blockly.Events.disable();
+    try {
+      ws.clear();
+      const b = ws.newBlock('fast_create_project');
+      b.setFieldValue(nome, 'NAME');
+      b.setFieldValue(pacote, 'PACKAGE');
+      b.setFieldValue(autor, 'AUTHOR');
+      if (['java', 'kotlin', 'xtend'].includes(linguagem)) b.setFieldValue(linguagem, 'LANGUAGE');
+      b.initSvg && b.initSvg(); b.render && b.render();
+      b.moveBy(28, 24);
+    } finally { Blockly.Events.enable(); }
+    sincronizarBlocosComProjeto();
+  } else {
+    projetoAtivo.java = gerarCodigoJavaPrincipal();
+    projetoAtivo.fastYml = gerarFastYml(autor, 14);
+  }
+  projetoAtivo.manifest = gerarAndroidManifest(pacote);
+  atualizarArvoreArquivos();
+  atualizarEditorPro();
 }
 
 async function executarCompilacao() {
@@ -12727,60 +11745,144 @@ async function baixarProjetoCompletoZip() {
 // =============================================================================
 // 8 FUNCTIONAL EXTENSION EXAMPLES MODAL
 // =============================================================================
-function abrirModalExemplos() {
-  const cardsHtml = Object.keys(EXEMPLOS).map(k => {
-    const ex = EXEMPLOS[k];
-    return `
-      <div class="exemplo-card" data-ex-key="${k}" style="background:#F8FAFC;border:1px solid var(--borda);border-radius:12px;padding:14px;cursor:pointer;transition:transform .12s, border-color .12s;display:flex;flex-direction:column;gap:6px">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <b style="font-size:15px;color:var(--roxo-escuro)">${esc(ex.nome)}</b>
-          <span style="font-size:10px;font-weight:800;background:#EEF2FF;color:var(--roxo);padding:2px 7px;border-radius:99px">EXTENSION</span>
-        </div>
-        <p style="margin:0;font-size:12px;color:#475569;line-height:1.4;flex:1">${esc(ex.descricao)}</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-          <span style="font-size:10px;font-weight:700;background:#E2E8F0;padding:2px 5px;border-radius:4px;font-family:monospace">${esc(ex.pacote)}</span>
-          <span style="font-size:10px;font-weight:700;background:#DCFCE7;color:#166534;padding:2px 5px;border-radius:4px">v${esc(ex.versaoNome)}</span>
-        </div>
-        <button type="button" class="btn primario pequeno btn-load-example-card" data-ex-key="${k}" style="margin-top:6px;width:100%">
-          <span class="ms">play_arrow</span> ${tStr("Carregar Exemplo", "Load Example", "Cargar Ejemplo", "उदाहरण लोड करें")}
-        </button>
-      </div>
-    `;
-  }).join('');
+// =============================================================================
+// EXAMPLES: block examples (js/fastaix-examples.js) and Java source examples (EXEMPLOS)
+// =============================================================================
+function textoLang(obj) {
+  if (!obj) return '';
+  if (typeof obj === 'string') return obj;
+  return obj[idiomaAtual] || obj.en || '';
+}
 
+function listaDeExemplos() {
+  const blocos = (window.FASTAIX_EXEMPLOS_BLOCOS || []).map(e => ({
+    tipo: 'blocos', id: e.id, nome: e.nome, cat: e.cat, icon: e.icon || 'extension',
+    desc: textoLang(e.desc), howto: textoLang(e.howto), pacote: e.pacote,
+  }));
+  const java = Object.keys(EXEMPLOS).map(k => ({
+    tipo: 'java', id: k, nome: EXEMPLOS[k].nome, cat: 'java', icon: 'code', desc: EXEMPLOS[k].descricao, howto: '', pacote: EXEMPLOS[k].pacote,
+  }));
+  return blocos.concat(java);
+}
+
+function nomeCategoriaExemplo(cat) {
+  if (cat === 'java') return tStr('Código Java (modo manual)', 'Java source (manual mode)', 'Código Java (modo manual)', 'Java कोड (मैनुअल मोड)');
+  return textoLang((window.FASTAIX_EXEMPLOS_CATEGORIAS || {})[cat]) || cat;
+}
+
+function abrirExemplo(tipo, id) {
+  if (tipo === 'java') carregarExemplo(id);
+  else carregarExemploBlocos(id);
+}
+
+function montarMenuExemplos() {
+  const box = $('#menu-lista-exemplos');
+  if (!box) return;
+  const itens = listaDeExemplos();
+  const cats = [];
+  itens.forEach(i => { if (!cats.includes(i.cat)) cats.push(i.cat); });
+  box.innerHTML = `<button type="button" data-galeria="1"><span class="ms">grid_view</span>${esc(tStr('Abrir galeria de exemplos', 'Open examples gallery', 'Abrir galería de ejemplos', 'उदाहरण गैलरी खोलें'))} (${itens.length})</button>` +
+    cats.map(c => `<div class="menu-ex-cat">${esc(nomeCategoriaExemplo(c))}</div>` + itens.filter(i => i.cat === c).map(i =>
+      `<button type="button" data-ex-tipo="${i.tipo}" data-ex-id="${esc(i.id)}" title="${esc(i.desc)}"><span class="ms">${esc(i.icon)}</span>${esc(i.nome)}</button>`).join('')).join('');
+  box.querySelectorAll('button').forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      const menu = $('#menu-arquivo');
+      if (menu) menu.hidden = true;
+      if (btn.dataset.galeria) { abrirModalExemplos(); return; }
+      abrirExemplo(btn.dataset.exTipo, btn.dataset.exId);
+    };
+  });
+}
+
+function abrirModalExemplos() {
+  const itens = listaDeExemplos();
+  const cats = [];
+  itens.forEach(i => { if (!cats.includes(i.cat)) cats.push(i.cat); });
+  const card = (i) => `
+      <div class="exemplo-card" data-ex-tipo="${i.tipo}" data-ex-id="${esc(i.id)}" data-busca="${esc((i.nome + ' ' + i.desc + ' ' + nomeCategoriaExemplo(i.cat)).toLowerCase())}" style="background:#F8FAFC;border:1px solid var(--borda);border-radius:12px;padding:14px;cursor:pointer;transition:transform .12s, border-color .12s;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="ms" style="color:var(--roxo);font-size:22px">${esc(i.icon)}</span>
+          <b style="font-size:14.5px;color:var(--roxo-escuro);flex:1">${esc(i.nome)}</b>
+          <span style="font-size:10px;font-weight:800;background:${i.tipo === 'java' ? '#FEF3C7;color:#92400E' : '#EEF2FF;color:var(--roxo)'};padding:2px 7px;border-radius:99px">${i.tipo === 'java' ? 'JAVA' : tStr('BLOCOS', 'BLOCKS', 'BLOQUES', 'ब्लॉक')}</span>
+        </div>
+        <p style="margin:0;font-size:12px;color:#475569;line-height:1.45;flex:1">${esc(i.desc)}</p>
+        ${i.howto ? `<p style="margin:0;font-size:11.5px;color:#64748B;line-height:1.4"><b>${esc(tStr('Como usar', 'How to use', 'Cómo usar', 'कैसे इस्तेमाल करें'))}:</b> ${esc(i.howto)}</p>` : ''}
+        <span style="font-size:10px;font-weight:700;background:#E2E8F0;padding:2px 5px;border-radius:4px;font-family:monospace;align-self:flex-start">${esc(i.pacote)}</span>
+      </div>`;
   abrirModal({
-    titulo: tStr("Exemplos Funcionais de Extensões (FAST-CLI Oficial)", "Functional Extension Examples (Official FAST-CLI)", "Ejemplos Funcionales de Extensiones (FAST-CLI Oficial)", "कार्यात्मक एक्सटेंशन उदाहरण (आधिकारिक FAST-CLI)"),
+    titulo: `<span class="ms" style="color:var(--roxo)">rocket_launch</span> ${esc(tStr(`${itens.length} exemplos prontos`, `${itens.length} ready examples`, `${itens.length} ejemplos listos`, `${itens.length} तैयार उदाहरण`))}`,
     corpo: `
-      <p class="sutil" style="margin:0 0 14px">${tStr(
-        "Escolha uma das extensões completas e funcionais abaixo para carregar seus blocos, fast.yml, código Java e classes auxiliares:",
-        "Choose one of the complete, functional extensions below to load its blocks, fast.yml, Java source, and helpers:",
-        "Elige una de las extensiones completas y funcionales a continuación para cargar sus bloques, fast.yml, código Java y helpers:",
-        "ब्लॉक, fast.yml, जावा कोड और हेल्पर लोड करने के लिए नीचे दिए गए पूर्ण एक्सटेंशन में से एक चुनें:"
-      )}</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;max-height:65vh;overflow-y:auto">
-        ${cardsHtml}
-      </div>
-    `,
+      <p class="sutil" style="margin:0 0 10px">${esc(tStr(
+        'Os exemplos de blocos geram todo o Java pelos blocos, então você pode mudar qualquer bloco e compilar. Todos compilam com o FAST-CLI mais novo.',
+        'Block examples generate all the Java from the blocks, so you can change any block and build. All of them build with the newest FAST-CLI.',
+        'Los ejemplos de bloques generan todo el Java desde los bloques, así que puedes cambiar cualquier bloque y compilar.',
+        'ब्लॉक उदाहरण पूरा Java ब्लॉक से बनाते हैं, किसी भी ब्लॉक को बदलकर बिल्ड करें।'))}</p>
+      <input type="search" id="busca-exemplos" placeholder="${esc(tStr('Buscar exemplo...', 'Search examples...', 'Buscar ejemplo...', 'उदाहरण खोजें...'))}" style="width:100%;padding:9px 12px;border:1px solid var(--borda);border-radius:10px;margin-bottom:12px;font-size:13px">
+      <div id="grade-exemplos" style="max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px">
+        ${cats.map(c => `<section data-cat="${esc(c)}"><h4 style="margin:0 0 8px;font-size:13px;color:#334155">${esc(nomeCategoriaExemplo(c))}</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">${itens.filter(i => i.cat === c).map(card).join('')}</div></section>`).join('')}
+      </div>`,
     aoAbrir: (cx, fechar) => {
-      const triggerLoad = (k, ev) => {
-        if (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-        }
-        if (!k) return;
-        fechar();
-        carregarExemplo(k);
-      };
       $$('.exemplo-card', cx).forEach(c => {
         c.onmouseenter = () => { c.style.borderColor = '#4B3FD8'; c.style.transform = 'translateY(-2px)'; };
         c.onmouseleave = () => { c.style.borderColor = 'var(--borda)'; c.style.transform = 'none'; };
-        c.onclick = (ev) => triggerLoad(c.dataset.exKey, ev);
+        c.onclick = () => { fechar(); abrirExemplo(c.dataset.exTipo, c.dataset.exId); };
       });
-      $$('.btn-load-example-card', cx).forEach(btn => {
-        btn.onclick = (ev) => triggerLoad(btn.dataset.exKey, ev);
-      });
+      const busca = $('#busca-exemplos', cx);
+      if (busca) {
+        busca.oninput = () => {
+          const q = busca.value.trim().toLowerCase();
+          $$('.exemplo-card', cx).forEach(c => { c.style.display = !q || c.dataset.busca.includes(q) ? '' : 'none'; });
+          $$('section[data-cat]', cx).forEach(sec => { sec.style.display = $$('.exemplo-card', sec).some(c => c.style.display !== 'none') ? '' : 'none'; });
+        };
+        setTimeout(() => busca.focus(), 50);
+      }
     }
   });
+}
+
+function carregarExemploBlocos(id) {
+  const e = (window.FASTAIX_EXEMPLOS_BLOCOS || []).find(x => x.id === id);
+  if (!e) return;
+  if (typeof entrarNoStudio === 'function' && !studioAberto) entrarNoStudio();
+  abrirAba('codigo');
+  if (!ws) inicializarBlockly();
+  projetoAtivo = {
+    nome: e.nome, pacote: e.pacote, autor: 'FastAIX', versaoCode: 1, versaoNome: '1.0', icone: 'icon.png',
+    descricao: textoLang(e.desc), helpers: [], componentes: [], permissoes: (e.permissoes || []).slice(), deps: [], assets: [{ nome: 'icon.png' }],
+  };
+  window.projetoAtivo = projetoAtivo;
+  modoManual = false;
+  try { ativarModoManualEfetivo(false, true); } catch (err) {}
+  const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
+  setVal('#titulo-projeto', e.nome); setVal('#des-nome', e.nome); setVal('#des-pacote', e.pacote);
+  setVal('#des-versao-code', 1); setVal('#des-versao-nome', '1.0'); setVal('#des-autor', 'FastAIX'); setVal('#yml-author', 'FastAIX');
+  setVal('#des-descricao', projetoAtivo.descricao);
+  if (ws) {
+    Blockly.Events.disable();
+    try {
+      ws.clear();
+      Blockly.serialization.workspaces.load(e.workspace, ws);
+    } catch (err) {
+      console.warn('Example load error', err);
+    } finally {
+      Blockly.Events.enable();
+    }
+    try { organizarBlocosSemSobreposicao(ws, Blockly, 'colunas'); } catch (err) {}
+    try { ws.scrollCenter(); } catch (err) {}
+    sincronizarBlocosComProjeto();
+  } else {
+    const p = gerarProjetoDoExemplo(id);
+    Object.assign(projetoAtivo, { java: p.java, fastYml: p.fastYml, manifest: p.manifest });
+  }
+  projetoAtivo.manifest = gerarAndroidManifest(projetoAtivo.pacote, projetoAtivo.permissoes);
+  if (typeof renderizarListasDesigner === 'function') renderizarListasDesigner();
+  atualizarListaComponentes();
+  atualizarArvoreArquivos();
+  atualizarEditorPro();
+  atualizarEstatisticas();
+  registrarLogTerminal('INFO', `${tStr('Exemplo', 'Example', 'Ejemplo', 'उदाहरण')} ${e.nome}: ${textoLang(e.howto)}`);
+  avisar(tStr(`Exemplo carregado: ${e.nome}`, `Loaded example: ${e.nome}`, `Ejemplo cargado: ${e.nome}`, `उदाहरण लोड किया गया: ${e.nome}`), 'ok', 3000, 'rocket_launch');
 }
 
 function conectarArgumentoFuncao(ws, blocoFunc, idx, argName, argType, valorInicial, isNumeric = false) {
@@ -12889,425 +11991,52 @@ function posicionarBlocosNoWorkspace() {
   }
 }
 
-function carregarBlocosDoExemplo(chave) {
-  if (!ws) {
-    inicializarBlockly();
-    if (!ws) return;
-  }
-
-  // Ensure code tab is visible first so Blockly SVG has real non-zero layout dimensions
-  $$('.aba-btn').forEach(btn => btn.classList.toggle('ativa', btn.dataset.aba === 'codigo'));
-  $$('.aba').forEach(panel => panel.classList.toggle('ativa', panel.id === 'aba-codigo'));
-  try { Blockly.svgResize(ws); } catch (e) {}
-
-  Blockly.Events.disable();
-  ws.clear();
-
-  try {
-    const ex = EXEMPLOS[chave];
-    if (!ex) return;
-
-    // 1. Root project initialization block
-    const bCreate = ws.newBlock('fast_create_project');
-    bCreate.setFieldValue(ex.nome || 'Teste', 'NAME');
-    bCreate.setFieldValue(ex.pacote || 'com.nomepacote', 'PACKAGE');
-    bCreate.setFieldValue(ex.autor || 'Passos', 'AUTHOR');
-    bCreate.setFieldValue('java', 'LANGUAGE');
-    bCreate.initSvg();
-    bCreate.render();
-
-    // 2. Specific blocks according to example
-    if (chave === 'ChatbotLayout') {
-      const fInit = ws.newBlock('fast_function_void');
-      fInit.setFieldValue('InitializeChat', 'NAME');
-      fInit.setFieldValue('Initializes the Chatbot layout inside a container.', 'DESC');
-      fInit.initSvg(); fInit.render();
-      conectarArgumentoFuncao(ws, fInit, 0, 'layoutComponent', 'Object', 'VerticalArrangement1', false);
-
-      const bInit = ws.newBlock('fast_chatbot_init');
-      bInit.initSvg(); bInit.render();
-      conectarSombraTexto(ws, bInit, 'CONTAINER', 'VerticalArrangement1');
-      fInit.getInput('STACK').connection.connect(bInit.previousConnection);
-
-      const fMsg = ws.newBlock('fast_function_void');
-      fMsg.setFieldValue('SendUserPrompt', 'NAME');
-      fMsg.setFieldValue('Adds user message bubble and dispatches async bot query.', 'DESC');
-      fMsg.initSvg(); fMsg.render();
-      conectarArgumentoFuncao(ws, fMsg, 0, 'message', 'String', 'Hello!', false);
-
-      const bMsg = ws.newBlock('fast_chatbot_add_msg');
-      bMsg.initSvg(); bMsg.render();
-      conectarSombraTexto(ws, bMsg, 'TEXT', 'Hello FastBot!');
-      conectarSombraTexto(ws, bMsg, 'TIME', '12:00');
-      fMsg.getInput('STACK').connection.connect(bMsg.previousConnection);
-
-      const bAsync = ws.newBlock('fast_chatbot_send_async');
-      bAsync.initSvg(); bAsync.render();
-      conectarSombraTexto(ws, bAsync, 'QUERY', 'How to build an AIX extension?');
-      conectarSombraNumero(ws, bAsync, 'DELAY', 600);
-      bMsg.nextConnection.connect(bAsync.previousConnection);
-
-      const bEvt = ws.newBlock('fast_event_def');
-      bEvt.setFieldValue('OnMessageSent', 'NAME');
-      bEvt.setFieldValue('Triggered when message is dispatched to the layout.', 'DESC');
-      bEvt.initSvg(); bEvt.render();
-      conectarParametroEvento(ws, bEvt, 0, 'message', 'String', 'Hello!', false);
-
-      const bEvt2 = ws.newBlock('fast_event_def');
-      bEvt2.setFieldValue('OnBotReplied', 'NAME');
-      bEvt2.setFieldValue('Triggered when chatbot responds.', 'DESC');
-      bEvt2.initSvg(); bEvt2.render();
-      conectarParametroEvento(ws, bEvt2, 0, 'reply', 'String', 'FastBot reply', false);
-    } else if (chave === 'DeviceUtils') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('Vibrate', 'NAME');
-      f1.setFieldValue('Vibrates the phone for specified milliseconds.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'milliseconds', 'int', 500, true);
-      const v1 = ws.newBlock('fast_vibrate');
-      v1.initSvg(); v1.render();
-      const pMs = ws.newBlock('fast_function_param_get');
-      pMs.setFieldValue('milliseconds', 'PARAM_NAME');
-      pMs.initSvg(); pMs.render();
-      v1.getInput('MS').connection.connect(pMs.outputConnection);
-      f1.getInput('STACK').connection.connect(v1.previousConnection);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('CopyToClipboard', 'NAME');
-      f2.setFieldValue('Copies text to Android system clipboard.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'text', 'String', 'Copied text', false);
-      const clipSet = ws.newBlock('fast_clipboard_set');
-      clipSet.initSvg(); clipSet.render();
-      const pTxt = ws.newBlock('fast_function_param_get');
-      pTxt.setFieldValue('text', 'PARAM_NAME');
-      pTxt.initSvg(); pTxt.render();
-      clipSet.getInput('TEXT').connection.connect(pTxt.outputConnection);
-      f2.getInput('STACK').connection.connect(clipSet.previousConnection);
-
-      const p1 = ws.newBlock('fast_property_getter');
-      p1.setFieldValue('DeviceModel', 'NAME');
-      p1.setFieldValue('String', 'TYPE');
-      p1.initSvg(); p1.render();
-      const devInfo = ws.newBlock('fast_device_info');
-      devInfo.initSvg(); devInfo.render();
-      p1.getInput('VALUE').connection.connect(devInfo.outputConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnBatteryLow', 'NAME');
-      e1.setFieldValue('Fired when battery level drops.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'level', 'int', 15, true);
-    } else if (chave === 'CustomDialog') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('ShowToast', 'NAME');
-      f1.setFieldValue('Displays a quick Material Toast notification.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'msg', 'String', 'Toast message', false);
-      const t1 = ws.newBlock('fast_toast');
-      t1.initSvg(); t1.render();
-      conectarSombraTexto(ws, t1, 'MESSAGE', 'Operation completed successfully!');
-      f1.getInput('STACK').connection.connect(t1.previousConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnConfirmed', 'NAME');
-      e1.setFieldValue('Fired when user clicks positive button.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'choice', 'String', 'Confirm', false);
-
-      const e2 = ws.newBlock('fast_event_def');
-      e2.setFieldValue('OnCancelled', 'NAME');
-      e2.setFieldValue('Fired when user cancels dialog.', 'DESC');
-      e2.initSvg(); e2.render();
-      conectarParametroEvento(ws, e2, 0, 'reason', 'String', 'Cancelled', false);
-    } else if (chave === 'NetworkSpeed') {
-      const f1 = ws.newBlock('fast_function_return');
-      f1.setFieldValue('IsConnected', 'NAME');
-      f1.setFieldValue('boolean', 'RETURN_TYPE');
-      f1.setFieldValue('Returns true if device has active internet connectivity.', 'DESC');
-      f1.initSvg(); f1.render();
-      const net1 = ws.newBlock('fast_is_network_available');
-      net1.initSvg(); net1.render();
-      f1.getInput('RETURN_VAL').connection.connect(net1.outputConnection);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('PingServer', 'NAME');
-      f2.setFieldValue('Pings host in background thread and fires OnPingResult.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'host', 'String', '8.8.8.8', false);
-      const asyncRun = ws.newBlock('fast_async_run');
-      asyncRun.initSvg(); asyncRun.render();
-      f2.getInput('STACK').connection.connect(asyncRun.previousConnection);
-      const disp = ws.newBlock('fast_dispatch_event_1');
-      disp.setFieldValue('OnPingResult', 'NAME');
-      disp.initSvg(); disp.render();
-      conectarSombraTexto(ws, disp, 'ARG1', '8.8.8.8 (14ms)');
-      asyncRun.getInput('STACK').connection.connect(disp.previousConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnPingResult', 'NAME');
-      e1.setFieldValue('Fired when ping latency test finishes.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'latencyMs', 'int', 14, true);
-    } else if (chave === 'Cryptor') {
-      const f1 = ws.newBlock('fast_function_return');
-      f1.setFieldValue('Base64Encode', 'NAME');
-      f1.setFieldValue('String', 'RETURN_TYPE');
-      f1.setFieldValue('Encodes text string to Base64 format.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'text', 'String', 'SecretPayload', false);
-      const b64 = ws.newBlock('fast_text_base64');
-      b64.setFieldValue('encode', 'MODE');
-      b64.initSvg(); b64.render();
-      conectarSombraTexto(ws, b64, 'TEXT', 'SecretPayload2026');
-      f1.getInput('RETURN_VAL').connection.connect(b64.outputConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnError', 'NAME');
-      e1.setFieldValue('Fired when encryption error occurs.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'errorMessage', 'String', 'Invalid key', false);
-    } else if (chave === 'SensorsPro') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('StartListening', 'NAME');
-      f1.setFieldValue('Starts monitoring device hardware sensors.', 'DESC');
-      f1.initSvg(); f1.render();
-      const s1 = ws.newBlock('fast_android_sensor_start');
-      s1.initSvg(); s1.render();
-      f1.getInput('STACK').connection.connect(s1.previousConnection);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('StopListening', 'NAME');
-      f2.setFieldValue('Stops sensor listener to save battery.', 'DESC');
-      f2.initSvg(); f2.render();
-      const s2 = ws.newBlock('fast_android_sensor_stop');
-      s2.initSvg(); s2.render();
-      f2.getInput('STACK').connection.connect(s2.previousConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnStep', 'NAME');
-      e1.setFieldValue('Fired when user takes a physical step.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'currentSteps', 'int', 100, true);
-    } else if (chave === 'HttpFetcher') {
-      const f1 = ws.newBlock('fast_function_return');
-      f1.setFieldValue('GetSync', 'NAME');
-      f1.setFieldValue('String', 'RETURN_TYPE');
-      f1.setFieldValue('Performs HTTP GET request with timeout.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'urlString', 'String', 'https://api.example.com', false);
-      const h1 = ws.newBlock('fast_http_get');
-      h1.initSvg(); h1.render();
-      conectarSombraTexto(ws, h1, 'URL', 'https://api.github.com/repos/jewelshkjony/fast-cli');
-      conectarSombraNumero(ws, h1, 'TIMEOUT', 10000);
-      f1.getInput('RETURN_VAL').connection.connect(h1.outputConnection);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('GetAsync', 'NAME');
-      f2.setFieldValue('Performs non-blocking asynchronous HTTP GET.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'urlString', 'String', 'https://api.example.com', false);
-      const a1 = ws.newBlock('fast_async_run');
-      a1.initSvg(); a1.render();
-      f2.getInput('STACK').connection.connect(a1.previousConnection);
-      const d1 = ws.newBlock('fast_dispatch_event_2');
-      d1.setFieldValue('OnSuccess', 'NAME');
-      d1.initSvg(); d1.render();
-      conectarSombraNumero(ws, d1, 'ARG1', 200);
-      conectarSombraTexto(ws, d1, 'ARG2', '{"status":"ok"}');
-      a1.getInput('STACK').connection.connect(d1.previousConnection);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnSuccess', 'NAME');
-      e1.setFieldValue('Fired when HTTP request succeeds.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'response', 'String', '{"ok":true}', false);
-    } else if (chave === 'SimpleNotification') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('SendNotification', 'NAME');
-      f1.setFieldValue('Dispatches Android system notification with channel.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'title', 'String', 'Alert', false);
-      const n1 = ws.newBlock('fast_android_notif_send');
-      n1.initSvg(); n1.render();
-      conectarSombraNumero(ws, n1, 'ID', 1);
-      conectarSombraTexto(ws, n1, 'TITLE', 'FastAIX Alert');
-      conectarSombraTexto(ws, n1, 'MESSAGE', 'Extension notification triggered!');
-      f1.getInput('STACK').connection.connect(n1.previousConnection);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('CancelNotification', 'NAME');
-      f2.setFieldValue('Cancels active notification by ID.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'id', 'int', 1, true);
-      const n2 = ws.newBlock('fast_android_notif_cancel');
-      n2.initSvg(); n2.render();
-      conectarSombraNumero(ws, n2, 'ID', 1);
-      f2.getInput('STACK').connection.connect(n2.previousConnection);
-    } else if (chave === 'StorageHelper') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('SetString', 'NAME');
-      f1.setFieldValue('Stores a persistent string key-value pair in SharedPreferences.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'key', 'String', 'user_token', false);
-      const sp1 = ws.newBlock('fast_shared_prefs_set');
-      sp1.initSvg(); sp1.render();
-      conectarSombraTexto(ws, sp1, 'KEY', 'user_token');
-      conectarSombraTexto(ws, sp1, 'VAL', 'abc123xyz');
-      f1.getInput('STACK').connection.connect(sp1.previousConnection);
-
-      const f2 = ws.newBlock('fast_function_return');
-      f2.setFieldValue('GetString', 'NAME');
-      f2.setFieldValue('String', 'RETURN_TYPE');
-      f2.setFieldValue('Reads persistent string from SharedPreferences.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'key', 'String', 'user_token', false);
-      const sp2 = ws.newBlock('fast_shared_prefs_get');
-      sp2.initSvg(); sp2.render();
-      conectarSombraTexto(ws, sp2, 'KEY', 'user_token');
-      conectarSombraTexto(ws, sp2, 'DEF', 'default_val');
-      f2.getInput('RETURN_VAL').connection.connect(sp2.outputConnection);
-    } else if (chave === 'BluetoothBlePro') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('StartScan', 'NAME');
-      f1.setFieldValue('Starts scanning for nearby BLE peripherals with timeout.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'timeoutMs', 'int', 10000, true);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('Connect', 'NAME');
-      f2.setFieldValue('Connects to a remote BLE peripheral by MAC address.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'deviceAddress', 'String', 'AA:BB:CC:11:22:33', false);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnDeviceFound', 'NAME');
-      e1.setFieldValue('Triggered when a peripheral is detected during scan.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'name', 'String', 'BleDevice', false);
-
-      const e2 = ws.newBlock('fast_event_def');
-      e2.setFieldValue('OnConnected', 'NAME');
-      e2.setFieldValue('Triggered when GATT connection succeeds.', 'DESC');
-      e2.initSvg(); e2.render();
-    } else if (chave === 'SqliteDatabase') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('OpenDatabase', 'NAME');
-      f1.setFieldValue('Opens or creates a SQLite database.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'dbName', 'String', 'my_app.db', false);
-
-      const f2 = ws.newBlock('fast_function_return');
-      f2.setFieldValue('SelectQuery', 'NAME');
-      f2.setFieldValue('YailList', 'RETURN_TYPE');
-      f2.setFieldValue('Executes a SELECT query and returns rows as a YailList.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'sql', 'String', 'SELECT * FROM users', false);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnDatabaseOpened', 'NAME');
-      e1.setFieldValue('Fired when database opens successfully.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'name', 'String', 'my_app.db', false);
-    } else if (chave === 'CameraVisionAI') {
-      const f1 = ws.newBlock('fast_function_void');
-      f1.setFieldValue('StartScanner', 'NAME');
-      f1.setFieldValue('Starts barcode and QR code scanner inside target arrangement.', 'DESC');
-      f1.initSvg(); f1.render();
-      conectarArgumentoFuncao(ws, f1, 0, 'targetLayout', 'Object', 'VerticalArrangement1', false);
-
-      const f2 = ws.newBlock('fast_function_void');
-      f2.setFieldValue('SetTorch', 'NAME');
-      f2.setFieldValue('Toggles device camera torch flashlight.', 'DESC');
-      f2.initSvg(); f2.render();
-      conectarArgumentoFuncao(ws, f2, 0, 'enabled', 'boolean', 'true', false);
-
-      const e1 = ws.newBlock('fast_event_def');
-      e1.setFieldValue('OnBarcodeDetected', 'NAME');
-      e1.setFieldValue('Triggered when a QR code or barcode is recognized.', 'DESC');
-      e1.initSvg(); e1.render();
-      conectarParametroEvento(ws, e1, 0, 'value', 'String', 'https://iagolirapasssos.github.io/fastaix', false);
-    }
-  } catch(err) {
-    console.warn('Block rendering error:', err);
-  } finally {
-    Blockly.Events.enable();
-    posicionarBlocosNoWorkspace();
-    setTimeout(() => {
-      posicionarBlocosNoWorkspace();
-    }, 60);
-  }
-}
-
+// Java source examples are opened in manual mode: you edit the Java in the Tree tab.
 function carregarExemplo(chave) {
   const ex = EXEMPLOS[chave];
   if (!ex) return;
+  if (typeof entrarNoStudio === 'function' && !studioAberto) entrarNoStudio();
 
   projetoAtivo = JSON.parse(JSON.stringify(ex));
-  if (typeof window !== 'undefined') window.projetoAtivo = projetoAtivo;
-
-  if (!projetoAtivo.deps) {
-    projetoAtivo.deps = [];
-  } else {
-    projetoAtivo.deps = projetoAtivo.deps.filter(d => {
-      const n = (d && (d.nome || d)) || '';
-      if ((n === 'core-4.6.2.aar' || n === 'commonmark-0.17.0.jar') && !d.base64 && !d.dados && !d.url) return false;
-      return true;
-    });
-  }
-  if (!projetoAtivo.assets) {
-    projetoAtivo.assets = [
-      { nome: projetoAtivo.icone || "icon.png" }
-    ];
-  }
+  window.projetoAtivo = projetoAtivo;
+  projetoAtivo.componentes = [];
+  projetoAtivo.deps = (projetoAtivo.deps || []).filter(d => {
+    const n = (d && (d.nome || d)) || '';
+    return !((n === 'core-4.6.2.aar' || n === 'commonmark-0.17.0.jar') && !d.base64 && !d.dados && !d.url);
+  });
+  if (!projetoAtivo.assets) projetoAtivo.assets = [{ nome: projetoAtivo.icone || 'icon.png' }];
 
   const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
-  setVal('#titulo-projeto', ex.nome);
-  setVal('#des-nome', ex.nome);
-  setVal('#des-pacote', ex.pacote);
-  setVal('#des-versao-code', ex.versaoCode || 1);
-  setVal('#des-versao-nome', ex.versaoNome || '1.0');
-  setVal('#des-autor', ex.autor || 'Passos');
-  setVal('#des-descricao', ex.descricao || '');
-  setVal('#yml-author', ex.autor || 'Passos');
+  setVal('#titulo-projeto', ex.nome); setVal('#des-nome', ex.nome); setVal('#des-pacote', ex.pacote);
+  setVal('#des-versao-code', ex.versaoCode || 1); setVal('#des-versao-nome', ex.versaoNome || '1.0');
+  setVal('#des-autor', ex.autor || 'FAST'); setVal('#des-descricao', ex.descricao || ''); setVal('#yml-author', ex.autor || 'FAST');
 
-  // Switch to Visual Blocks tab BEFORE rendering blocks so workspace has non-zero dimensions
-  abrirAba('codigo');
-  carregarBlocosDoExemplo(chave);
-
-  // Unlock blocks sync mode silently and preserve full example metadata, Java & fast.yml
-  modoManual = false;
-  try { ativarModoManualEfetivo(false, true); } catch (e) {}
-
-  projetoAtivo.nome = ex.nome;
-  projetoAtivo.pacote = ex.pacote;
-  projetoAtivo.autor = ex.autor || 'Passos';
-  projetoAtivo.descricao = ex.descricao || '';
+  if (ws) {
+    Blockly.Events.disable();
+    try {
+      ws.clear();
+      const b = ws.newBlock('fast_create_project');
+      b.setFieldValue(ex.nome, 'NAME'); b.setFieldValue(ex.pacote, 'PACKAGE'); b.setFieldValue(ex.autor || 'FAST', 'AUTHOR');
+      b.initSvg && b.initSvg(); b.render && b.render(); b.moveBy(28, 24);
+    } finally { Blockly.Events.enable(); }
+  }
   projetoAtivo.java = ex.java;
   projetoAtivo.fastYml = gerarFastYml(projetoAtivo.autor, projetoAtivo.minSdk || 14);
-  projetoAtivo.manifest = ex.manifest || gerarAndroidManifest(ex.pacote);
-
-  setVal('#titulo-projeto', ex.nome);
-  setVal('#des-nome', ex.nome);
-  setVal('#des-pacote', ex.pacote);
+  projetoAtivo.manifest = ex.manifest || gerarAndroidManifest(ex.pacote, ex.permissoes);
+  try { ativarModoManualEfetivo(true, true); } catch (e) { modoManual = true; }
 
   const previewJava = $('#codigo-java-preview');
   if (previewJava) previewJava.textContent = projetoAtivo.java;
   const rawYml = $('#preview-raw-fast-yml');
   if (rawYml) rawYml.textContent = projetoAtivo.fastYml;
-
   if (typeof renderizarListasDesigner === 'function') renderizarListasDesigner();
   atualizarListaComponentes();
   atualizarArvoreArquivos();
+  arquivoAtivo = 'java';
+  abrirAba('arvore');
   atualizarEditorPro();
   atualizarEstatisticas();
-
-  avisar(
-    tStr(`Exemplo carregado: ${ex.nome}`, `Loaded example: ${ex.nome}`, `Ejemplo cargado: ${ex.nome}`, `उदाहरण लोड किया गया: ${ex.nome}`),
-    'ok',
-    3000,
-    'rocket_launch'
-  );
+  avisar(tStr(`Exemplo em Java carregado: ${ex.nome}. Edite o código na aba Árvore.`, `Java example loaded: ${ex.nome}. Edit the code in the Tree tab.`, `Ejemplo Java cargado: ${ex.nome}. Edita el código en la pestaña Árbol.`, `Java उदाहरण लोड हुआ: ${ex.nome}.`), 'ok', 3500, 'code');
 }
 
 function abrirAba(abaId) {
@@ -13395,42 +12124,11 @@ function inicializarSplitter() {
 }
 
 function setupFastCliFlagsUI() {
-  // Command pills
-  $$('.btn-cmd-fast').forEach(btn => {
-    btn.onclick = () => {
-      $$('.btn-cmd-fast').forEach(b => b.classList.remove('ativo', 'primario'));
-      btn.classList.add('ativo', 'primario');
-      comandoFastAtivo = btn.dataset.cmd;
+  // The command buttons and argument fields come from FAST_CLI_SPEC (js/fastaix-fastcli.js).
+  if (typeof renderizarPainelFastCli === 'function') renderizarPainelFastCli();
 
-      const isBuild = comandoFastAtivo === 'build';
-      const isSync = comandoFastAtivo === 'sync';
-      const isCreate = comandoFastAtivo === 'create';
-      const isUpgrade = comandoFastAtivo === 'upgrade';
-      const isMigrate = comandoFastAtivo === 'migrate';
-
-      if ($('#box-args-build')) $('#box-args-build').hidden = !isBuild;
-      if ($('#box-args-sync')) $('#box-args-sync').hidden = !isSync;
-      if ($('#box-args-create')) $('#box-args-create').hidden = !isCreate;
-      if ($('#box-args-upgrade')) $('#box-args-upgrade').hidden = !isUpgrade;
-      if ($('#box-args-migrate')) $('#box-args-migrate').hidden = !isMigrate;
-
-      atualizarComandoFastCliPreview();
-    };
-  });
-
-  // Watch all flag checkboxes, selects & inputs
-  $$('.fast-flag-build, .fast-flag-global, .fast-flag-sync, .fast-flag-create, .fast-flag-upgrade, input[name="fast-resolver"], #select-global-target, #select-create-lang').forEach(el => {
-    el.onchange = atualizarComandoFastCliPreview;
-  });
-
-  $$('#input-global-minsdk, #input-create-author, #input-create-package, #input-upgrade-to, #input-upgrade-type, #input-migrate-buildxml, #input-migrate-aix').forEach(el => {
-    if (el) el.oninput = atualizarComandoFastCliPreview;
-  });
-
-  // Run FAST command button
   $('#btn-executar-fast-cmd').onclick = () => executarComandoFast();
 
-  // Input command listener
   const inputCmd = $('#input-fast-cmd-custom');
   if (inputCmd) {
     inputCmd.oninput = () => {
@@ -13438,26 +12136,26 @@ function setupFastCliFlagsUI() {
       const pre = $('#txt-fast-cli-cmd-preview');
       if (pre) pre.textContent = inputCmd.value;
     };
+    inputCmd.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); executarComandoFast(); } };
   }
 
-  // Reset command button
   const btnResetCmd = $('#btn-reset-fast-cmd');
   if (btnResetCmd) {
     btnResetCmd.onclick = () => {
       if (inputCmd) delete inputCmd.dataset.userEdited;
       atualizarComandoFastCliPreview(true);
-      avisar(tStr('Comando FAST-CLI redefinido para o padrão das opções!', 'FAST-CLI command reset to default options!', '¡Comando FAST-CLI restablecido a las opciones por defecto!', 'FAST-CLI कमांड डिफ़ॉल्ट विकल्पों पर रीसेट हो गया!'), 'ok', 2000, 'restart_alt');
+      avisar(tStr('Comando FAST-CLI redefinido para as opções marcadas.', 'FAST-CLI command reset to the selected options.', 'Comando FAST-CLI restablecido a las opciones marcadas.', 'FAST-CLI कमांड चुने गए विकल्पों पर रीसेट हुआ।'), 'ok', 2000, 'restart_alt');
     };
   }
 
-  // Copy command
   $('#btn-copiar-fast-cmd').onclick = () => {
     const cmd = inputCmd?.value || $('#txt-fast-cli-cmd-preview')?.textContent || '';
     navigator.clipboard?.writeText(cmd);
-    avisar('FAST command copied to clipboard!', 'ok', 2000, 'content_copy');
+    avisar(tStr('Comando copiado.', 'Command copied.', 'Comando copiado.', 'कमांड कॉपी हुआ।'), 'ok', 2000, 'content_copy');
   };
 
-  atualizarComandoFastCliPreview();
+  atualizarComandoFastCliPreview(true);
+  if (typeof atualizarVersaoFastCli === 'function') atualizarVersaoFastCli();
 }
 
 function abrirModalAtalhos() {
@@ -13554,7 +12252,7 @@ function inicializarEventosGerais() {
   const selIdioma = $('#select-idioma');
   if (selIdioma) {
     selIdioma.onchange = (e) => {
-      aplicarIdioma(e.target.value);
+      aplicarIdioma(e.target.value, true);
       avisar(`Language switched to ${e.target.options[e.target.selectedIndex].text}`, 'ok', 2000, 'language');
     };
   }
@@ -13587,20 +12285,27 @@ function inicializarEventosGerais() {
   });
 
   // File Menu Items
+  const miExemplos = $('#menu-item-exemplos');
+  if (miExemplos) {
+    montarMenuExemplos();
+    miExemplos.onclick = (ev) => {
+      ev.stopPropagation();
+      const lista = $('#menu-lista-exemplos');
+      if (!lista) return;
+      lista.hidden = !lista.hidden;
+      miExemplos.setAttribute('aria-expanded', String(!lista.hidden));
+      const seta = miExemplos.querySelector('.menu-seta-exemplos');
+      if (seta) seta.textContent = lista.hidden ? 'expand_more' : 'expand_less';
+    };
+  }
+
   const miNovo = $('#menu-item-novo');
   if (miNovo) {
     miNovo.onclick = () => {
       if (menuArq) menuArq.hidden = true;
-      projetoAtivo = JSON.parse(JSON.stringify(EXEMPLOS.DeviceUtils));
-      projetoAtivo.nome = "Teste";
-      projetoAtivo.pacote = "com.iagolirapassos.teste";
-      projetoAtivo.autor = "Passos";
-      const tit = $('#titulo-projeto');
-      if (tit) tit.value = "Teste";
-      carregarBlocosIniciais();
-      ativarModoManualEfetivo(false);
-      atualizarArvoreArquivos();
-      avisar('New project initialized with fast create template!', 'ok');
+      novoProjetoEmBranco({ nome: 'MyExtension', pacote: 'com.example.myextension', autor: projetoAtivo.autor || 'FAST' });
+      abrirAba('codigo');
+      avisar(tStr('Projeto novo criado.', 'New project created.', 'Proyecto nuevo creado.', 'नया प्रोजेक्ट बना।'), 'ok', 2500, 'note_add');
     };
   }
 
@@ -13609,7 +12314,10 @@ function inicializarEventosGerais() {
     miSalvar.onclick = () => {
       if (menuArq) menuArq.hidden = true;
       try {
-        localStorage.setItem('FASTAIX_PROJECT', JSON.stringify(projetoAtivo));
+        const copia = JSON.parse(JSON.stringify(projetoAtivo));
+        try { if (ws && Blockly.serialization) copia.blocosJson = Blockly.serialization.workspaces.save(ws); } catch (e) {}
+        copia.modoManual = !!modoManual;
+        localStorage.setItem('FASTAIX_PROJECT', JSON.stringify(copia));
         avisar(tStr('Projeto salvo no navegador (slot principal)!', 'Project saved in browser storage!', '¡Proyecto guardado en el navegador!', 'प्रोजेक्ट ब्राउज़र में सहेजा गया!'), 'ok', 2500, 'save');
       } catch (e) {
         avisar('Failed to save to localStorage.', 'erro');
@@ -14810,7 +13518,7 @@ function inicializarBotoesHome() {
   if (selIdiomaHome) {
     selIdiomaHome.onchange = (e) => {
       const lang = e.target.value;
-      aplicarIdioma(lang);
+      aplicarIdioma(lang, true);
       const nomeIdioma = e.target.options[e.target.selectedIndex]?.text || lang;
       avisar(`Language switched to ${nomeIdioma}`, 'ok', 2000, 'language');
     };
@@ -14851,11 +13559,10 @@ function inicializarBotoesHome() {
 
 function idiomaInicial() {
   try {
-    const salvo = localStorage.getItem('FASTAIX_IDIOMA');
+    const salvo = localStorage.getItem('FASTAIX_LANG');
     if (salvo && I18N[salvo]) return salvo;
   } catch (e) {}
-  const nav = String((navigator.language || 'en')).slice(0, 2).toLowerCase();
-  return I18N[nav] ? nav : 'en';
+  return 'en';
 }
 
 function atualizarUsuarioUI() {

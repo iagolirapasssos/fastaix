@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" translate="no" class="notranslate">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
   <meta name="google" content="notranslate">
@@ -487,12 +487,11 @@ dependencies:
   }
 
   function aplicar(l) {
-    lang = LANGS.includes(l) ? l : 'pt';
+    lang = LANGS.includes(l) ? l : 'en';
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('.codigo button').forEach((b) => { b.lastChild.textContent = t('copiar'); });
     document.getElementById('idioma').value = lang;
-    try { localStorage.setItem('FASTAIX_IDIOMA', lang); } catch (e) {}
   }
 
   // botoes de copiar
@@ -518,14 +517,14 @@ dependencies:
     };
   });
 
-  document.getElementById('idioma').onchange = (e) => aplicar(e.target.value);
-  let inicial = 'pt';
-  try { inicial = localStorage.getItem('FASTAIX_IDIOMA') || ''; } catch (e) {}
-  if (!LANGS.includes(inicial)) {
-    const nav = String(navigator.language || 'pt').slice(0, 2).toLowerCase();
-    inicial = LANGS.includes(nav) ? nav : 'en';
-  }
-  aplicar(inicial);
+  // English is the default; the language is remembered only when the user picks one.
+  document.getElementById('idioma').onchange = (e) => {
+    aplicar(e.target.value);
+    try { localStorage.setItem('FASTAIX_LANG', lang); } catch (err) {}
+  };
+  let inicial = 'en';
+  try { inicial = localStorage.getItem('FASTAIX_LANG') || 'en'; } catch (e) {}
+  aplicar(LANGS.includes(inicial) ? inicial : 'en');
 
   // versao mais nova, direto dos releases oficiais
   fetch('https://api.github.com/repos/jewelshkjony/fast-cli/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
