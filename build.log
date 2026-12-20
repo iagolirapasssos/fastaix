@@ -1,0 +1,26 @@
+> fast sync build -r
+  __           _   
+ / _| __ _ ___| |_ 
+| |_ / _` / __| __|
+|  _| (_| \__ \ |_  (v8.5.0-free)
+|_|  \__,_|___/\__| (14.12.26.23.18)
+
+- Fetching local dependencies
+- Modifying the classpath
+- Cleaning build caches
+- Compiling Java classes
+  - /home/runner/work/fastaix/fastaix/project/src/com/fast/deviceutils/DeviceUtils.java:39: warning: [deprecation] VIBRATOR_SERVICE in Context has been deprecated
+               Vibrator v = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+                                                                       ^
+  - /home/runner/work/fastaix/fastaix/project/src/com/fast/deviceutils/DeviceUtils.java:40: warning: [deprecation] vibrate(long) in Vibrator has been deprecated
+               if (v != null && v.hasVibrator()) v.vibrate(milliseconds);
+                                                  ^
+  - 2 warnings
+- Copying extension icons
+- Reading AndroidManifest.xml
+- Generating docs in Markdown
+- Generating AndroidRuntime.jar
+- ProGuard, version 7.10.0
+- D8 Dexer, version 8.10.9-dev
+- Packaging extension at ./out/com.fast.deviceutils.aix (5.64 KB)
+> BUILD SUCCESSFUL in 15s 741ms

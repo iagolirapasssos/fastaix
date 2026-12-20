@@ -1,0 +1,66 @@
+<div align="center">
+<h1><kbd>🧩 DeviceUtils</kbd></h1>
+An extension for MIT App Inventor 2.<br>
+Hardware and system utility extension for battery status, device model, SDK level, vibration, and clipboard.
+</div>
+
+## 📝 Specifications
+* **
+📦 **Package:** com.fast.deviceutils
+💾 **Size:** 5.64 KB
+⚙️ **Version:** 1.0
+📱 **Minimum API Level:** 14
+📅 **Updated On:** [date=2026-12-20 timezone="Etc/UTC"]
+💻 **Built & documented using:** [FAST](https://community.appinventor.mit.edu/t/fast-an-efficient-way-to-build-publish-extensions/129103?u=jewel) <small><mark>v8.5.0</mark></small>
+🛡️ **SHA-256:** `ffb56648e7e2b9f12ad642aadcf31fb1411cb4a6c3af2dd04034ba1d09886150`
+
+## <kbd>Event:</kbd>
+**DeviceUtils** has total 1 event.
+
+### 1. OnBatteryLow
+Fired when battery level changes.
+
+| Parameter | Type
+| - | - |
+| level | number
+
+## <kbd>Methods:</kbd>
+**DeviceUtils** has total 3 methods.
+
+### 1. Vibrate
+Vibrates the phone for specified milliseconds.
+
+| Parameter | Type
+| - | - |
+| milliseconds | number
+
+### 2. CopyToClipboard
+Copies text to clipboard.
+
+| Parameter | Type
+| - | - |
+| text | text
+
+### 3. GetClipboardText
+Gets text from clipboard.
+
+* Return type: `text`
+
+## <kbd>Getters:</kbd>
+**DeviceUtils** has total 3 getter properties.
+
+### 1. BatteryLevel
+Returns battery percentage (0-100).
+
+* Return type: `number`
+
+### 2. DeviceModel
+Returns device model.
+
+* Return type: `text`
+
+### 3. ApiLevel
+Returns Android SDK level integer.
+
+* Return type: `number`
+
