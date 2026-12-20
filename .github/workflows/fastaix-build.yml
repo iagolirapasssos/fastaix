@@ -1,0 +1,115 @@
+# FastAIX Studio 1.0.0 - compila extensoes com o FAST-CLI (github.com/jewelshkjony/fast-cli).
+# Este arquivo e enviado pelo FastAIX a cada compilacao, entao esta sempre atualizado.
+name: FastAIX build
+run-name: FastAIX ${{ github.ref_name }}
+on:
+  push:
+    branches: ['fastaix/build/**']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read FastAIX settings
+        id: cfg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          JDK=$(head -n1 .fastaix/jdk 2>/dev/null | tr -cd "0-9" || true)
+          case "$JDK" in 8|11|17|21|24|25) ;; *) JDK=11 ;; esac
+          WANT=$(head -n1 .fastaix/fast-version 2>/dev/null | tr -d "[:space:]" || true)
+          if [ -z "$WANT" ] || [ "$WANT" = "latest" ]; then
+            TAG=$(gh release view -R jewelshkjony/fast-cli --json tagName -q .tagName 2>/dev/null || true)
+            if [ -z "$TAG" ]; then
+              TAG=$(curl -fsS -o /dev/null -w '%{redirect_url}' https://github.com/jewelshkjony/fast-cli/releases/latest/download/fast.zip | sed 's#.*/releases/download/##; s#/fast.zip$##')
+            fi
+          else
+            TAG="$WANT"
+          fi
+          if ! [[ "$TAG" =~ ^v?[0-9][0-9A-Za-z._-]*$ ]]; then echo "Versao do Fast CLI invalida: $TAG"; exit 1; fi
+          echo "jdk=$JDK" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Fast CLI $TAG com JDK $JDK"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ steps.cfg.outputs.jdk }}
+
+      - name: Cache Fast CLI ${{ steps.cfg.outputs.tag }}
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/Fast
+          key: fast-cli-${{ steps.cfg.outputs.tag }}
+
+      - name: Install Fast CLI ${{ steps.cfg.outputs.tag }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          TAG: ${{ steps.cfg.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf "$HOME/Fast" /tmp/fastdl && mkdir -p "$HOME/Fast" /tmp/fastdl
+          gh release download "$TAG" -R jewelshkjony/fast-cli -p fast.zip -D /tmp/fastdl \
+            || curl -fsSL -o /tmp/fastdl/fast.zip "https://github.com/jewelshkjony/fast-cli/releases/download/$TAG/fast.zip"
+          unzip -q /tmp/fastdl/fast.zip -d "$HOME/Fast"
+          rm -rf /tmp/fastdl "$HOME/Fast/fast.bat"
+
+      - name: FAST-CLI Premium
+        env:
+          FAST_PREMIUM_LICENSE: ${{ secrets.FAST_PREMIUM_LICENSE }}
+        run: |
+          set -euo pipefail
+          rm -f "$HOME/Fast/.license"
+          if [ -z "${FAST_PREMIUM_LICENSE:-}" ]; then echo "Sem token Premium: FAST-CLI no modo gratis."; exit 0; fi
+          printf '%s' "$FAST_PREMIUM_LICENSE" | base64 -d > "$HOME/Fast/.license"
+          while IFS= read -r l || [ -n "$l" ]; do [ -n "$l" ] && echo "::add-mask::$l"; done < "$HOME/Fast/.license"
+          echo "Token Premium do FAST-CLI instalado em FAST_HOME/.license"
+
+      - name: Fast CLI
+        id: build
+        working-directory: project
+        run: |
+          set -uo pipefail
+          export FAST_HOME="$HOME/Fast"
+          CMD=$(head -n1 ../.fastaix/command 2>/dev/null || echo build)
+          if ! [[ "$CMD" =~ ^[A-Za-z0-9._=\ -]*$ ]]; then echo "Comando recusado: use so letras, numeros, espacos e - . _ =" | tee ../build.log; exit 2; fi
+          read -ra ARGS <<< "$CMD"
+          [ ${#ARGS[@]} -eq 0 ] && ARGS=(build)
+          case "${ARGS[0]}" in build|sync|clean|jetify) ;; *) echo "Comando nao suportado: ${ARGS[0]}" | tee ../build.log; exit 2 ;; esac
+          for a in "${ARGS[@]}"; do [ "$a" = "-dir" ] && { echo "O argumento -dir nao e permitido" | tee ../build.log; exit 2; }; done
+          if [ "${ARGS[0]}" = "build" ]; then ARGS=(sync "${ARGS[@]}"); fi
+          java -jar "$FAST_HOME/fast.jar" -v 2>/dev/null | grep -i "version" | head -n1 > ../fast-version.txt || true
+          echo "> fast ${ARGS[*]}" | tee ../build.log
+          java -jar "$FAST_HOME/fast.jar" "${ARGS[@]}" 2>&1 | tee -a ../build.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -eq 0 ] && grep -q "BUILD FAILED" ../build.log; then STATUS=1; fi
+          exit "$STATUS"
+
+      - name: Save result
+        if: always()
+        env:
+          OUTCOME: ${{ steps.build.outcome }}
+          TAG: ${{ steps.cfg.outputs.tag }}
+          BRANCH: ${{ github.ref_name }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/result/out
+          cp build.log /tmp/result/ 2>/dev/null || echo "Sem log de compilacao" > /tmp/result/build.log
+          cp fast-version.txt /tmp/result/ 2>/dev/null || true
+          if [ -d project/out ]; then cp -r project/out/. /tmp/result/out/; fi
+          rm -f "$HOME/Fast/.license"
+          echo "$OUTCOME" > /tmp/result/status.txt
+          echo "$TAG" > /tmp/result/fast-tag.txt
+          cd /tmp/result
+          git init -q
+          git add -A
+          git -c user.name=fastaix -c user.email=fastaix@users.noreply.github.com commit -qm "FastAIX result"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/fastaix/result/${BRANCH#fastaix/build/}"
