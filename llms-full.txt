@@ -49,6 +49,8 @@ omit_provided_classes: false
 4. The workflow resolves the newest FAST-CLI release (or a pinned one), caches it, sets up the chosen JDK (11 by default) and runs `fast sync build <args>`.
 5. The log and the `out/` files are pushed to `fastaix/result/<id>`. FastAIX downloads the `.aix`, shows the log and deletes both branches.
 
+FAST-CLI Premium: the user may paste Jewel's Premium token (or load the .license file). It is kept in the browser's localStorage, uploaded as the encrypted Actions secret `FAST_PREMIUM_LICENSE` of the builds repository, written to `FAST_HOME/.license` during the build, masked in logs and removed at the end of the job.
+
 Allowed commands in Actions: build, sync, clean, jetify. Arguments are limited to letters, numbers, spaces and `- . _ =`, and `-dir` is refused.
 
 ## 5. AI Assistance

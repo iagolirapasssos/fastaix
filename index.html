@@ -14091,6 +14091,29 @@ function renderCardGitHub() {
         )}</p>
       </details>
 
+
+      <details id="box-gh-premium" style="font-size:11.5px;color:#CBD5E1" ${A.getPremium() ? 'open' : ''}>
+        <summary style="cursor:pointer;font-weight:700;color:#FBBF24"><span class="ms" style="font-size:15px;vertical-align:-3px">workspace_premium</span> FAST-CLI Premium ${A.getPremium() ? '(' + tStr('token salvo', 'token saved', 'token guardado', 'टोकन सहेजा गया') + ')' : ''}</summary>
+        <p style="margin:8px 0;color:#94A3B8;line-height:1.45">${tStr(
+          'Se você comprou o Premium do FAST-CLI com o Jewel, cole aqui o token ou carregue o arquivo de licença (.license) que ele mandou. O token fica salvo neste navegador e vai para o GitHub só como segredo criptografado do seu repositório de builds, sem entrar no código nem no log.',
+          'If you bought FAST-CLI Premium from Jewel, paste the token here or load the license file (.license) he sent. The token is saved in this browser and goes to GitHub only as an encrypted secret of your builds repository, never into the code or the log.',
+          'Si compraste FAST-CLI Premium a Jewel, pega aquí el token o carga el archivo de licencia (.license) que te envió. El token queda guardado en este navegador y va a GitHub solo como secreto cifrado de tu repositorio de builds, nunca en el código ni en el log.',
+          'अगर आपने Jewel से FAST-CLI Premium खरीदा है, तो यहाँ टोकन चिपकाएं या उनकी भेजी लाइसेंस फ़ाइल (.license) लोड करें। टोकन इसी ब्राउज़र में सहेजा जाता है और GitHub पर सिर्फ आपकी बिल्ड रिपॉजिटरी के एन्क्रिप्टेड सीक्रेट के रूप में जाता है, कोड या लॉग में कभी नहीं।'
+        )}</p>
+        <input type="password" id="input-gh-premium" autocomplete="off" spellcheck="false" placeholder="${A.getPremium() ? tStr('Token salvo. Cole outro para trocar.', 'Token saved. Paste another to replace it.', 'Token guardado. Pega otro para cambiarlo.', 'टोकन सहेजा गया। बदलने के लिए दूसरा चिपकाएं।') : tStr('Token Premium do FAST-CLI', 'FAST-CLI Premium token', 'Token Premium de FAST-CLI', 'FAST-CLI Premium टोकन')}" style="width:100%;padding:6px 8px;border:1px solid #334155;border-radius:6px;background:#0F172A;color:#FDE68A;font-family:monospace;font-size:12px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" class="btn primario pequeno" id="btn-gh-premium-salvar"><span class="ms">save</span><span>${tStr('Salvar token', 'Save token', 'Guardar token', 'टोकन सहेजें')}</span></button>
+          <label class="btn pequeno" style="background:#334155;color:#fff;cursor:pointer"><span class="ms">upload_file</span><span>${tStr('Carregar .license', 'Load .license', 'Cargar .license', '.license लोड करें')}</span><input type="file" id="input-gh-premium-arquivo" hidden></label>
+          <button type="button" class="btn pequeno" id="btn-gh-premium-apagar" style="background:#1E293B;color:#FCA5A5;border-color:#7F1D1D" ${A.getPremium() ? '' : 'disabled'}><span class="ms">delete</span><span>${tStr('Apagar token', 'Delete token', 'Borrar token', 'टोकन हटाएं')}</span></button>
+        </div>
+        <p style="margin:8px 0 0;color:#94A3B8;line-height:1.45">${tStr(
+          'A licença do Jewel vale para um dispositivo, e cada compilação roda numa máquina nova do GitHub. Se o log mostrar "-free", o Premium não foi aceito no Actions: fale com o Jewel.',
+          'Jewel\'s license is for one device, and each build runs on a new GitHub machine. If the log shows "-free", Premium was not accepted in Actions: contact Jewel.',
+          'La licencia de Jewel vale para un dispositivo, y cada compilación corre en una máquina nueva de GitHub. Si el log muestra "-free", Premium no fue aceptado en Actions: habla con Jewel.',
+          'Jewel का लाइसेंस एक डिवाइस के लिए है, और हर बिल्ड GitHub की नई मशीन पर चलता है। अगर लॉग में "-free" दिखे, तो Actions में Premium स्वीकार नहीं हुआ: Jewel से संपर्क करें।'
+        )}</p>
+      </details>
+
       <p style="margin:0;font-size:11px;color:#94A3B8;line-height:1.45">
         <span class="ms" style="font-size:14px;vertical-align:-3px;color:#10B981">shield</span>
         ${tStr(
@@ -14130,6 +14153,41 @@ function renderCardGitHub() {
     const t = A.getToken();
     if (t) A.setToken(t, e.target.checked);
   };
+  const salvarPremium = (b64) => {
+    A.setPremium(b64);
+    renderCardGitHub();
+    avisar(b64
+      ? tStr('Token Premium salvo neste navegador. Ele vai para o GitHub na próxima compilação.', 'Premium token saved in this browser. It goes to GitHub on the next build.', 'Token Premium guardado en este navegador. Irá a GitHub en la próxima compilación.', 'Premium टोकन इस ब्राउज़र में सहेजा गया। अगले बिल्ड में GitHub पर जाएगा।')
+      : tStr('Token Premium apagado. Na próxima compilação ele também sai do GitHub.', 'Premium token deleted. On the next build it is also removed from GitHub.', 'Token Premium borrado. En la próxima compilación también se borra de GitHub.', 'Premium टोकन हटाया गया। अगले बिल्ड में GitHub से भी हट जाएगा।'),
+      b64 ? 'ok' : 'info', 3500, 'workspace_premium');
+  };
+  box.querySelector('#btn-gh-premium-salvar').onclick = () => {
+    const v = (box.querySelector('#input-gh-premium').value || '').trim();
+    if (!v) {
+      avisar(tStr('Cole o token Premium primeiro.', 'Paste the Premium token first.', 'Pega primero el token Premium.', 'पहले Premium टोकन चिपकाएं।'), 'aviso', 2500, 'workspace_premium');
+      return;
+    }
+    const bytes = new TextEncoder().encode(v);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    salvarPremium(btoa(bin));
+  };
+  box.querySelector('#input-gh-premium-arquivo').onchange = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 64 * 1024) {
+      avisar(tStr('Arquivo grande demais para ser uma licença.', 'File too large to be a license.', 'Archivo demasiado grande para ser una licencia.', 'लाइसेंस होने के लिए फ़ाइल बहुत बड़ी है।'), 'erro', 3000, 'error');
+      return;
+    }
+    const r = new FileReader();
+    r.onload = () => {
+      const s = String(r.result || '');
+      const i = s.indexOf('base64,');
+      salvarPremium(i >= 0 ? s.slice(i + 7) : '');
+    };
+    r.readAsDataURL(f);
+  };
+  box.querySelector('#btn-gh-premium-apagar').onclick = () => salvarPremium('');
   box.querySelector('#btn-gh-esquecer').onclick = () => {
     A.setToken('', false);
     renderCardGitHub();
@@ -14235,12 +14293,15 @@ async function executarComandoFastGitHub(cmd, fullCmdStr, payloadFiles) {
       jdk: s.jdk,
       fastVersion: s.fastVersion,
       publicRepo: s.publicRepo,
+      premium: A.getPremium(),
       signal: controle.signal,
       onStep: (k, info) => {
         info = info || {};
         if (k === 'auth') registrarLogTerminal('INFO', tStr('[GITHUB]: Conferindo o token...', '[GITHUB]: Checking the token...', '[GITHUB]: Revisando el token...', '[GITHUB]: टोकन जांचा जा रहा है...'));
         if (k === 'repo') registrarLogTerminal('INFO', `[GITHUB]: ${tStr('Repositório de builds', 'Builds repository', 'Repositorio de builds', 'बिल्ड रिपॉजिटरी')}: ${info.repo}`);
         if (k === 'repo_created') registrarLogTerminal('OK', `[GITHUB]: ${tStr('Repositório criado', 'Repository created', 'Repositorio creado', 'रिपॉजिटरी बनाई गई')} (${info.private ? tStr('privado', 'private', 'privado', 'निजी') : tStr('público', 'public', 'público', 'सार्वजनिक')}): ${info.repo}`);
+        if (k === 'premium_secret') registrarLogTerminal('INFO', tStr('[GITHUB]: Guardando o token Premium como segredo criptografado do repositório...', '[GITHUB]: Saving the Premium token as an encrypted repository secret...', '[GITHUB]: Guardando el token Premium como secreto cifrado del repositorio...', '[GITHUB]: Premium टोकन को एन्क्रिप्टेड रिपॉजिटरी सीक्रेट के रूप में सहेजा जा रहा है...'));
+        if (k === 'premium_removed') registrarLogTerminal('INFO', tStr('[GITHUB]: Token Premium removido do repositório.', '[GITHUB]: Premium token removed from the repository.', '[GITHUB]: Token Premium eliminado del repositorio.', '[GITHUB]: Premium टोकन रिपॉजिटरी से हटाया गया।'));
         if (k === 'upload') registrarLogTerminal('INFO', `[GITHUB]: ${tStr('Enviando', 'Uploading', 'Enviando', 'भेजा जा रहा है')} ${info.count} ${tStr('arquivos do projeto e o workflow do FastAIX', 'project files and the FastAIX workflow', 'archivos del proyecto y el workflow de FastAIX', 'प्रोजेक्ट फ़ाइलें और FastAIX workflow')}...`);
         if (k === 'queue') registrarLogTerminal('INFO', tStr('[GITHUB]: Esperando o GitHub Actions começar...', '[GITHUB]: Waiting for GitHub Actions to start...', '[GITHUB]: Esperando que GitHub Actions empiece...', '[GITHUB]: GitHub Actions के शुरू होने का इंतज़ार...'));
         if (k === 'running') registrarLogTerminal('INFO', `[GITHUB]: ${tStr('Compilando no GitHub Actions', 'Building in GitHub Actions', 'Compilando en GitHub Actions', 'GitHub Actions में बिल्ड हो रहा है')}: ${info.runUrl}`);
@@ -14258,6 +14319,10 @@ async function executarComandoFastGitHub(cmd, fullCmdStr, payloadFiles) {
     });
 
     if (res.fastVersion) registrarLogTerminal('INFO', `[FAST-CLI]: ${res.fastVersion}`);
+    if (res.premiumSent) {
+      if (res.premiumActive) registrarLogTerminal('OK', tStr('[FAST-CLI]: Premium ativo nesta compilação.', '[FAST-CLI]: Premium active in this build.', '[FAST-CLI]: Premium activo en esta compilación.', '[FAST-CLI]: इस बिल्ड में Premium सक्रिय।'));
+      else registrarLogTerminal('WARN', tStr('[FAST-CLI]: O token Premium foi enviado, mas o FAST-CLI rodou no modo grátis. Confira o token com o Jewel.', '[FAST-CLI]: The Premium token was sent, but FAST-CLI ran in free mode. Check the token with Jewel.', '[FAST-CLI]: El token Premium se envió, pero FAST-CLI corrió en modo gratis. Revisa el token con Jewel.', '[FAST-CLI]: Premium टोकन भेजा गया, लेकिन FAST-CLI मुफ़्त मोड में चला। Jewel से टोकन जांचें।'));
+    }
     const linhas = String(res.log || '').split('\n');
     linhas.forEach(l => {
       const t = l.trim();

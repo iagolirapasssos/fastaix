@@ -28,6 +28,12 @@ O código fica em [`js/fastaix-actions.js`](js/fastaix-actions.js).
 - Só os comandos `build`, `sync`, `clean` e `jetify` rodam no Actions. Os argumentos só aceitam letras, números, espaços e `- . _ =`, e `-dir` é recusado.
 - Repositório privado usa os minutos de Actions do plano do usuário (2.000 por mês no plano grátis). Quem quiser minutos ilimitados pode marcar "repositório de builds público", sabendo que o código fica visível.
 
+### FAST-CLI Premium
+
+Quem comprou o Premium do FAST-CLI com o Jewel pode colar o token (ou carregar o arquivo `.license`) em **Compilação > FAST-CLI Premium**. Ele fica salvo no `localStorage` do navegador. Na compilação seguinte, o FastAIX grava o token como segredo criptografado `FAST_PREMIUM_LICENSE` do repositório de builds (com a chave pública do repositório, via libsodium), e o workflow coloca o conteúdo em `FAST_HOME/.license`, mascarado no log e apagado no fim. Se o token for apagado no navegador, o segredo também sai do GitHub na próxima compilação.
+
+A licença do Jewel vale para um dispositivo e cada compilação roda numa máquina nova do GitHub. Se o log mostrar `-free`, o Premium não foi aceito no Actions.
+
 ### Servidor local (opcional)
 
 Quem preferir compilar no próprio computador ou numa VPS ainda pode usar o `fast-builder-server` (Node.js). Basta escolher **Servidor local ou VPS** na aba Compilação.

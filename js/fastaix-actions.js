@@ -27,6 +27,13 @@
   const ALLOWED_JDKS = ['8', '11', '17', '21', '24', '25'];
   const TOKEN_KEY = 'FASTAIX_GH_TOKEN';
   const SETTINGS_KEY = 'FASTAIX_GH_SETTINGS';
+  const PREMIUM_KEY = 'FASTAIX_FAST_PREMIUM';
+  const PREMIUM_SYNC_KEY = 'FASTAIX_FAST_PREMIUM_SYNC';
+  const PREMIUM_SECRET = 'FAST_PREMIUM_LICENSE';
+  const SODIUM_URLS = [
+    'https://cdn.jsdelivr.net/npm/libsodium@0.7.15/dist/modules/libsodium.js',
+    'https://cdn.jsdelivr.net/npm/libsodium-wrappers@0.7.15/dist/modules/libsodium-wrappers.js',
+  ];
 
   // ---------------------------------------------------------------------------
   // Workflow que roda no GitHub Actions do usuario
@@ -95,6 +102,17 @@
     '          unzip -q /tmp/fastdl/fast.zip -d "$HOME/Fast"',
     '          rm -rf /tmp/fastdl "$HOME/Fast/fast.bat"',
     '',
+    '      - name: FAST-CLI Premium',
+    '        env:',
+    '          FAST_PREMIUM_LICENSE: ${{ secrets.FAST_PREMIUM_LICENSE }}',
+    '        run: |',
+    '          set -euo pipefail',
+    '          rm -f "$HOME/Fast/.license"',
+    '          if [ -z "${FAST_PREMIUM_LICENSE:-}" ]; then echo "Sem token Premium: FAST-CLI no modo gratis."; exit 0; fi',
+    '          printf \'%s\' "$FAST_PREMIUM_LICENSE" | base64 -d > "$HOME/Fast/.license"',
+    '          while IFS= read -r l || [ -n "$l" ]; do [ -n "$l" ] && echo "::add-mask::$l"; done < "$HOME/Fast/.license"',
+    '          echo "Token Premium do FAST-CLI instalado em FAST_HOME/.license"',
+    '',
     '      - name: Fast CLI',
     '        id: build',
     '        working-directory: project',
@@ -128,6 +146,7 @@
     '          cp build.log /tmp/result/ 2>/dev/null || echo "Sem log de compilacao" > /tmp/result/build.log',
     '          cp fast-version.txt /tmp/result/ 2>/dev/null || true',
     '          if [ -d project/out ]; then cp -r project/out/. /tmp/result/out/; fi',
+    '          rm -f "$HOME/Fast/.license"',
     '          echo "$OUTCOME" > /tmp/result/status.txt',
     '          echo "$TAG" > /tmp/result/fast-tag.txt',
     '          cd /tmp/result',
@@ -159,6 +178,18 @@
       if (!token) return;
       if (remember) localStorage.setItem(TOKEN_KEY, token);
       else sessionStorage.setItem(TOKEN_KEY, token);
+    } catch (e) { /* armazenamento bloqueado */ }
+  }
+
+  /** Token ou licenca Premium do FAST-CLI, guardado em base64 no localStorage deste navegador. */
+  function getPremium() {
+    try { return localStorage.getItem(PREMIUM_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setPremium(base64) {
+    try {
+      if (base64) localStorage.setItem(PREMIUM_KEY, base64);
+      else localStorage.removeItem(PREMIUM_KEY);
     } catch (e) { /* armazenamento bloqueado */ }
   }
 
@@ -239,6 +270,63 @@
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = false;
+      el.onload = resolve;
+      el.onerror = () => reject(new Error('sodium_load_failed'));
+      document.head.appendChild(el);
+    });
+  }
+
+  /** libsodium so e carregado quando o usuario tem token Premium (para criptografar o segredo). */
+  async function loadSodium() {
+    if (!(root.sodium && root.sodium.crypto_box_seal)) {
+      for (const u of SODIUM_URLS) {
+        if (u.includes('libsodium-wrappers') && root.sodium && root.sodium.crypto_box_seal) break;
+        await loadScript(u);
+      }
+    }
+    await root.sodium.ready;
+    return root.sodium;
+  }
+
+  /** Grava o token Premium como segredo criptografado do repositorio de builds (ou apaga). */
+  async function syncPremiumSecret(gh, full, premiumB64, step) {
+    let sync = {};
+    try { sync = JSON.parse(localStorage.getItem(PREMIUM_SYNC_KEY) || '{}') || {}; } catch (e) { sync = {}; }
+    if (!premiumB64) {
+      if (sync.repo === full) {
+        await gh.req('DELETE', '/repos/' + full + '/actions/secrets/' + PREMIUM_SECRET, null, true).catch(() => {});
+        try { localStorage.removeItem(PREMIUM_SYNC_KEY); } catch (e) {}
+        step('premium_removed');
+      }
+      return false;
+    }
+    const hash = await sha256Hex(full + ':' + premiumB64);
+    if (sync.repo === full && sync.hash === hash) return true;
+    step('premium_secret');
+    const key = await gh.req('GET', '/repos/' + full + '/actions/secrets/public-key');
+    const s = await loadSodium();
+    // premiumB64 e ASCII; bytes montados aqui para funcionar em qualquer navegador
+    const msg = new Uint8Array(premiumB64.length);
+    for (let i = 0; i < premiumB64.length; i++) msg[i] = premiumB64.charCodeAt(i) & 0xff;
+    const sealed = s.crypto_box_seal(msg, s.from_base64(key.key, s.base64_variants.ORIGINAL));
+    await gh.req('PUT', '/repos/' + full + '/actions/secrets/' + PREMIUM_SECRET, {
+      encrypted_value: s.to_base64(sealed, s.base64_variants.ORIGINAL),
+      key_id: key.key_id,
+    });
+    try { localStorage.setItem(PREMIUM_SYNC_KEY, JSON.stringify({ repo: full, hash })); } catch (e) {}
+    return true;
+  }
 
   /**
    * Confere o token: quem e o usuario e se o token tem os escopos "repo" e "workflow".
@@ -359,6 +447,7 @@
     }
     await ensureGitReady(gh, full);
     cleanupOldBranches(gh, full);
+    const premiumOn = await syncPremiumSecret(gh, full, opts.premium || '', step);
 
     step('upload', { count: opts.files.length });
     const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
@@ -464,6 +553,8 @@
         conclusion: run.conclusion,
         fastVersion: version.replace(/^.*?version\s*:\s*/i, '').trim() || tag,
         fastTag: tag,
+        premiumSent: premiumOn,
+        premiumActive: premiumOn ? !/\(v[0-9.]+-free\)/.test(log) : false,
       };
     } finally {
       await cleanup();
@@ -473,5 +564,6 @@
   root.FASTAIX_ACTIONS = {
     API, DEFAULT_REPO, WORKFLOW, WORKFLOW_VERSION, WORKFLOW_PATH, NEW_TOKEN_URL, ALLOWED_JDKS, ALLOWED_COMMANDS,
     getToken, setToken, isTokenRemembered, getSettings, saveSettings, checkToken, normalizeCommand, build, GitHubError,
+    getPremium, setPremium, PREMIUM_SECRET,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
